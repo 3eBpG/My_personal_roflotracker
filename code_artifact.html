@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Трекер сна и опозданий</title>
+  <style>
+    /* =========================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС
+       ========================= */
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354d;
+      --bg-input: #0b1220;
+      --border: rgba(148, 163, 184, 0.14);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Акценты сна (индиго / фиолетовый) */
+      --sleep-accent: #6366f1;
+      --sleep-accent-light: #818cf8;
+      --sleep-glow: rgba(99, 102, 241, 0.35);
+      --sleep-active: #8b5cf6;
+      --sleep-active-glow: rgba(139, 92, 246, 0.42);
+
+      /* Акценты опозданий (янтарный / коралловый) */
+      --late-accent: #f59e0b;
+      --late-coral: #fb7185;
+      --late-glow: rgba(245, 158, 11, 0.32);
+
+      /* Системные */
+      --success: #34d399;
+      --danger: #f43f5e;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --nav-height: 68px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: #090e1a;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================
+       КОНТЕЙНЕР ПРИЛОЖЕНИЯ
+       ========================= */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-main);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Шапка */
+    .app-header {
+      padding: 18px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .app-date {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.sleeping {
+      background: rgba(139, 92, 246, 0.18);
+      color: #c4b5fd;
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-pill.sleeping .status-dot {
+      background: #a78bfa;
+      box-shadow: 0 0 8px #a78bfa;
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Основной контент */
+    .app-main {
+      flex: 1;
+      padding: 18px 16px calc(var(--nav-height) + 24px);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================
+       КАРТОЧКИ И ОБЩИЕ ЭЛЕМЕНТЫ
+       ========================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 18px 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* =========================
+       ВКЛАДКА 1: СОН
+       ========================= */
+    .sleep-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 0 18px;
+    }
+
+    .sleep-btn {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 2px solid rgba(129, 140, 248, 0.35);
+      background: radial-gradient(circle at 30% 25%, #4f46e5, #312e81 75%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 14px 36px var(--sleep-glow), inset 0 2px 6px rgba(255, 255, 255, 0.18);
+      transition: transform 0.16s ease, box-shadow 0.25s ease, background 0.3s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .sleep-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sleep-btn.is-sleeping {
+      border-color: rgba(196, 181, 253, 0.55);
+      background: radial-gradient(circle at 30% 25%, #7c3aed, #4c1d95 75%);
+      box-shadow: 0 14px 40px var(--sleep-active-glow), inset 0 2px 8px rgba(255, 255, 255, 0.2);
+    }
+
+    .sleep-btn-icon {
+      width: 42px;
+      height: 42px;
+      color: #e0e7ff;
+    }
+
+    .sleep-btn-label {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sleep-btn-sub {
+      font-size: 0.8rem;
+      color: rgba(224, 231, 255, 0.82);
+    }
+
+    /* Инфо во время сна */
+    .sleep-live-box {
+      width: 100%;
+      margin-top: 18px;
+      text-align: center;
+      display: none;
+    }
+
+    .sleep-live-box.visible {
+      display: block;
+    }
+
+    .sleep-timer {
+      font-size: 2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #e0e7ff;
+      letter-spacing: 0.03em;
+    }
+
+    .sleep-started-at {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: rgba(99, 102, 241, 0.14);
+      color: #c7d2fe;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background: rgba(99, 102, 241, 0.24);
+    }
+
+    .current-awakenings {
+      margin-top: 12px;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .current-awakenings-title {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .awakening-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+    }
+
+    .chip-badge {
+      font-size: 0.68rem;
+      opacity: 0.75;
+    }
+
+    /* Тумблер отслеживания экрана */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      border-radius: 999px;
+      transition: 0.22s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #f8fafc;
+      border-radius: 50%;
+      transition: 0.22s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--sleep-accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Список истории сна */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-date {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .history-times {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .history-duration {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--sleep-accent-light);
+      white-space: nowrap;
+    }
+
+    .history-meta {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .awake-toggle-btn {
+      background: rgba(148, 163, 184, 0.1);
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .awake-toggle-btn.has-awakenings {
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.14);
+    }
+
+    .awake-details {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .awake-details.open {
+      display: block;
+    }
+
+    .icon-delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-delete-btn:active {
+      color: var(--danger);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    /* =========================
+       ВКЛАДКА 2: ОПОЗДАНИЯ
+       ========================= */
+    .late-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0 6px;
+    }
+
+    .late-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .late-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .late-input:focus {
+      border-color: var(--late-accent);
+    }
+
+    .late-btn {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px var(--late-glow);
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .late-btn:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+
+    .quick-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-mini-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--late-accent);
+    }
+
+    .stat-mini-val.good {
+      color: var(--success);
+    }
+
+    .stat-mini-lbl {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.2;
+    }
+
+    .late-item-note {
+      font-size: 0.85rem;
+      color: #fde68a;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    /* =========================
+       ВКЛАДКА 3: СВОДКА
+       ========================= */
+    .period-switcher {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .period-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .period-btn.active {
+      background: var(--sleep-accent);
+      color: #ffffff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .metric-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-val.sleep-c { color: var(--sleep-accent-light); }
+    .metric-val.late-c { color: var(--late-coral); }
+
+    .metric-lbl {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-legend {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .chart-container {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      min-height: 170px;
+    }
+
+    /* Блок данных и бэкапа */
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-action {
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.16s;
+    }
+
+    .btn-action:active {
+      background: var(--bg-card-hover);
+    }
+
+    .btn-action.danger {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    /* =========================
+       НИЖНЯЯ НАВИГАЦИЯ
+       ========================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--nav-height);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.18s;
+    }
+
+    .nav-btn svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .nav-btn.active {
+      color: var(--sleep-accent-light);
+    }
+
+    .nav-btn.active[data-tab="lateness"] {
+      color: var(--late-accent);
+    }
+
+    /* =========================
+       ТОСТЫ И МОДАЛЬНОЕ ОКНО
+       ========================= */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .modal-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-btn.cancel {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-primary);
+    }
+
+    .modal-btn.confirm {
+      background: var(--danger);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Шапка приложения -->
+    <header class="app-header">
+      <div class="app-title-wrap">
+        <div class="app-title">Трекер сна и опозданий</div>
+        <div class="app-date" id="headerDate">Загрузка...</div>
+      </div>
+      <div class="status-pill" id="headerStatusPill">
+        <span class="status-dot"></span>
+        <span id="headerStatusText">Бодрствую</span>
+      </div>
+    </header>
+
+    <!-- Основной контент вкладок -->
+    <main class="app-main">
+      <!-- ==================== ВКЛАДКА 1: СОН ==================== -->
+      <section class="tab-panel active" id="tab-sleep">
+        <div class="card">
+          <div class="sleep-hero">
+            <button type="button" class="sleep-btn" id="sleepToggleBtn" aria-label="Переключить статус сна">
+              <!-- Иконка луны / солнца обновляется из JS -->
+              <svg class="sleep-btn-icon" id="sleepBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+              <span class="sleep-btn-label" id="sleepBtnLabel">Ушёл спать</span>
+              <span class="sleep-btn-sub" id="sleepBtnSub">Нажмите перед сном</span>
+            </button>
+
+            <!-- Блок активного сна -->
+            <div class="sleep-live-box" id="sleepLiveBox">
+              <div class="sleep-timer" id="sleepLiveTimer">00:00:00</div>
+              <div class="sleep-started-at" id="sleepStartedAt">Отбой: —</div>
+
+              <button type="button" class="btn-secondary" id="manualAwakeBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="16"></line>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                Промежуточное пробуждение
+              </button>
+
+              <div class="current-awakenings" id="currentAwakeningsBox" style="display: none;">
+                <div class="current-awakenings-title">
+                  <span>Пробуждения этой ночью</span>
+                  <span id="currentAwakeningsCount">0</span>
+                </div>
+                <div class="awakening-chips" id="currentAwakeningsList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Настройка детектора экрана -->
+        <div class="card">
+          <div class="toggle-row">
+            <label class="toggle-label" for="autoDetectToggle">Ловить включения экрана (при открытой вкладке)</label>
+            <label class="switch">
+              <input type="checkbox" id="autoDetectToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="toggle-hint">
+            Если вы в статусе «Сплю» вернётесь в открытую вкладку, приложение автоматически запишет промежуточное пробуждение (защита от дублей — 15 сек). На заблокированном экране ОС ограничивает работу веб-приложений.
+          </p>
+        </div>
+
+        <div class="section-title">
+          <span>Последние записи сна</span>
+          <span id="sleepHistoryCount">0</span>
+        </div>
+        <div class="history-list" id="sleepHistoryList"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 2: ОПОЗДАНИЯ ==================== -->
+      <section class="tab-panel" id="tab-lateness">
+        <div class="quick-stats-grid">
+          <div class="stat-mini">
+            <div class="stat-mini-val" id="lateTodayCount">0</div>
+            <div class="stat-mini-lbl">Сегодня</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-val" id="lateWeekCount">0</div>
+            <div class="stat-mini-lbl">За эту неделю</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-val good" id="lateStreakDays">—</div>
+            <div class="stat-mini-lbl">Дней без опозданий</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="late-hero">
+            <input
+              type="text"
+              class="late-input"
+              id="lateNoteInput"
+              placeholder="Комментарий или на сколько минут (необязательно)"
+              maxlength="120"
+            >
+            <button type="button" class="late-btn" id="recordLateBtn">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              Опоздал
+            </button>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>История опозданий</span>
+          <span id="lateHistoryCount">0</span>
+        </div>
+        <div class="history-list" id="lateHistoryList"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 3: СВОДКА ==================== -->
+      <section class="tab-panel" id="tab-summary">
+        <div class="period-switcher" id="periodSwitcher">
+          <button type="button" class="period-btn" data-period="day">День</button>
+          <button type="button" class="period-btn active" data-period="week">Неделя</button>
+          <button type="button" class="period-btn" data-period="month">Месяц</button>
+          <button type="button" class="period-btn" data-period="all">Всё время</button>
+        </div>
+
+        <!-- Статистика сна -->
+        <div class="card">
+          <div class="chart-title">
+            <span>Статистика сна</span>
+            <span class="chart-legend" id="summaryPeriodLabel">За 7 дней</span>
+          </div>
+          <div class="summary-grid">
+            <div class="metric-box">
+              <div class="metric-val sleep-c" id="statAvgSleep">—</div>
+              <div class="metric-lbl">Средний сон</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="statTotalNights">0</div>
+              <div class="metric-lbl">Всего ночей</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="statTotalAwake">0</div>
+              <div class="metric-lbl">Всего пробуждений</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="statAvgAwake">0</div>
+              <div class="metric-lbl">В среднем за ночь</div>
+            </div>
+          </div>
+
+          <div class="chart-title" style="margin-top: 6px;">
+            <span>Длительность сна (часы)</span>
+            <span class="chart-legend">Цель: 8 ч</span>
+          </div>
+          <div class="chart-container" id="sleepChartContainer"></div>
+        </div>
+
+        <!-- Статистика опозданий -->
+        <div class="card">
+          <div class="chart-title">
+            <span>Статистика опозданий</span>
+            <span class="chart-legend" id="latePeriodTotal">0 за период</span>
+          </div>
+          <div class="chart-container" id="lateChartContainer"></div>
+        </div>
+
+        <!-- Данные и резервная копия -->
+        <div class="card">
+          <div class="chart-title">
+            <span>Данные и резервная копия</span>
+            <span class="chart-legend">Локально</span>
+          </div>
+          <div class="backup-actions">
+            <button type="button" class="btn-action" id="exportJsonBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Скачать JSON
+            </button>
+            <button type="button" class="btn-action" id="exportCsvBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              Скачать CSV
+            </button>
+            <button type="button" class="btn-action" id="importJsonBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Загрузить JSON
+            </button>
+            <button type="button" class="btn-action danger" id="clearAllBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+              Очистить всё
+            </button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
+        </div>
+      </section>
+    </main>
+
+    <!-- Нижняя панель навигации -->
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button type="button" class="nav-btn active" data-tab="sleep">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span>Сон</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="lateness">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Опоздания</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="summary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Сводка</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Модальное окно подтверждения (вместо confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title" id="confirmTitle">Подтверждение</div>
+      <div class="modal-text" id="confirmText">Вы уверены?</div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="confirmCancelBtn">Отмена</button>
+        <button type="button" class="modal-btn confirm" id="confirmOkBtn">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================
+         КОНСТАНТЫ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         ========================================== */
+      const STORAGE_KEY = 'sleep_lateness_tracker_v1';
+      const DEBOUNCE_MS = 15000; // 15 секунд защиты от дублей пробуждений
+
+      const defaultState = {
+        isSleeping: false,
+        currentSleepStart: null,
+        currentAwakenings: [], // [{ time: ms, source: 'auto' | 'manual' }]
+        autoDetectScreen: true,
+        sleepHistory: [],      // [{ id, start, end, durationMs, awakenings }]
+        latenessHistory: []    // [{ id, time, note }]
+      };
+
+      let state = loadState();
+      let currentPeriod = 'week';
+      let sleepTimerInterval = null;
+      let lastAutoAwakeTs = 0;
+      let pendingConfirmAction = null;
+
+      /* ==========================================
+         ХРАНИЛИЩЕ (localStorage)
+         ========================================== */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredCloneSafe(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            isSleeping: Boolean(parsed.isSleeping),
+            currentSleepStart: typeof parsed.currentSleepStart === 'number' ? parsed.currentSleepStart : null,
+            currentAwakenings: Array.isArray(parsed.currentAwakenings) ? parsed.currentAwakenings : [],
+            autoDetectScreen: parsed.autoDetectScreen !== false,
+            sleepHistory: Array.isArray(parsed.sleepHistory) ? parsed.sleepHistory : [],
+            latenessHistory: Array.isArray(parsed.latenessHistory) ? parsed.latenessHistory : []
+          };
+        } catch (err) {
+          console.error('Ошибка чтения localStorage:', err);
+          return structuredCloneSafe(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Ошибка сохранения в localStorage:', err);
+          showToast('Не удалось сохранить данные локально');
+        }
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      /* ==========================================
+         ФОРМАТИРОВАНИЕ ДАТ И ВРЕМЕНИ
+         ========================================== */
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatTime(ms) {
+        const d = new Date(ms);
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function formatDateShort(ms) {
+        const d = new Date(ms);
+        return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }).replace('.', '');
+      }
+
+      function formatDateFull(ms) {
+        const d = new Date(ms);
+        return d.toLocaleDateString('ru-RU', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'long'
+        });
+      }
+
+      function formatDurationHM(ms) {
+        const totalMin = Math.max(0, Math.round(ms / 60000));
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h === 0) return m + ' м';
+        return h + ' ч ' + pad2(m) + ' м';
+      }
+
+      function formatDurationHMS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+      }
+
+      function getStartOfDay(ms) {
+        const d = new Date(ms);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      }
+
+      function getStartOfWeekMonday(ms) {
+        const d = new Date(ms);
+        d.setHours(0, 0, 0, 0);
+        const day = d.getDay(); // 0 (Вс) .. 6 (Сб)
+        const diff = (day + 6) % 7; // Сдвиг до понедельника
+        d.setDate(d.getDate() - diff);
+        return d.getTime();
+      }
+
+      function getDateKey(ms) {
+        const d = new Date(ms);
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ==========================================
+         ТОСТЫ И МОДАЛЬНОЕ ОКНО
+         ========================================== */
+      let toastTimeout = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2600);
+      }
+
+      function openConfirm(title, text, okLabel, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmText').textContent = text;
+        document.getElementById('confirmOkBtn').textContent = okLabel || 'Подтвердить';
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingConfirmAction = null;
+      }
+
+      /* ==========================================
+         ЛОГИКА ВКЛАДКИ 1: СОН
+         ========================================== */
+      function toggleSleep() {
+        const now = Date.now();
+        if (!state.isSleeping) {
+          // Уходим спать
+          state.isSleeping = true;
+          state.currentSleepStart = now;
+          state.currentAwakenings = [];
+          lastAutoAwakeTs = now; // чтобы не сработало мгновенно
+          saveState();
+          renderAll();
+          showToast('Спокойной ночи! Отбой в ' + formatTime(now));
+        } else {
+          // Просыпаемся
+          const start = state.currentSleepStart || now;
+          const durationMs = Math.max(0, now - start);
+          const record = {
+            id: generateId(),
+            start: start,
+            end: now,
+            durationMs: durationMs,
+            awakenings: state.currentAwakenings.slice()
+          };
+          state.sleepHistory.unshift(record);
+          state.isSleeping = false;
+          state.currentSleepStart = null;
+          state.currentAwakenings = [];
+          saveState();
+          renderAll();
+          showToast('Доброе утро! Сон: ' + formatDurationHM(durationMs));
+        }
+      }
+
+      function recordIntermediateAwakening(source) {
+        if (!state.isSleeping) return;
+        const now = Date.now();
+        if (source === 'auto') {
+          if (!state.autoDetectScreen) return;
+          // Защита от дребезга/дублей (15 сек) и первых 15 сек после нажатия «Ушёл спать»
+          if (now - lastAutoAwakeTs < DEBOUNCE_MS) return;
+          if (state.currentSleepStart && now - state.currentSleepStart < DEBOUNCE_MS) return;
+          lastAutoAwakeTs = now;
+        }
+        state.currentAwakenings.push({ time: now, source: source });
+        saveState();
+        renderSleepTab();
+        showToast(
+          source === 'auto'
+            ? 'Зафиксировано включение экрана: ' + formatTime(now)
+            : 'Промежуточное пробуждение: ' + formatTime(now)
+        );
+      }
+
+      function updateSleepTimerUI() {
+        if (!state.isSleeping || !state.currentSleepStart) return;
+        const diff = Date.now() - state.currentSleepStart;
+        document.getElementById('sleepLiveTimer').textContent = formatDurationHMS(diff);
+      }
+
+      function startSleepTimerLoop() {
+        stopSleepTimerLoop();
+        updateSleepTimerUI();
+        sleepTimerInterval = setInterval(updateSleepTimerUI, 1000);
+      }
+
+      function stopSleepTimerLoop() {
+        if (sleepTimerInterval) {
+          clearInterval(sleepTimerInterval);
+          sleepTimerInterval = null;
+        }
+      }
+
+      function renderSleepTab() {
+        const btn = document.getElementById('sleepToggleBtn');
+        const btnIcon = document.getElementById('sleepBtnIcon');
+        const btnLabel = document.getElementById('sleepBtnLabel');
+        const btnSub = document.getElementById('sleepBtnSub');
+        const liveBox = document.getElementById('sleepLiveBox');
+        const startedAt = document.getElementById('sleepStartedAt');
+        const statusPill = document.getElementById('headerStatusPill');
+        const statusText = document.getElementById('headerStatusText');
+        const autoToggle = document.getElementById('autoDetectToggle');
+
+        autoToggle.checked = state.autoDetectScreen;
+
+        if (state.isSleeping && state.currentSleepStart) {
+          btn.classList.add('is-sleeping');
+          btnLabel.textContent = 'Проснулся';
+          btnSub.textContent = 'Нажмите утром';
+          btnIcon.innerHTML =
+            '<circle cx="12" cy="12" r="5"></circle>' +
+            '<line x1="12" y1="1" x2="12" y2="3"></line>' +
+            '<line x1="12" y1="21" x2="12" y2="23"></line>' +
+            '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>' +
+            '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>' +
+            '<line x1="1" y1="12" x2="3" y2="12"></line>' +
+            '<line x1="21" y1="12" x2="23" y2="12"></line>' +
+            '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>' +
+            '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+
+          liveBox.classList.add('visible');
+          startedAt.textContent = 'Отбой: ' + formatTime(state.currentSleepStart) + ' (' + formatDateShort(state.currentSleepStart) + ')';
+          statusPill.classList.add('sleeping');
+          statusText.textContent = 'Сплю';
+          startSleepTimerLoop();
+
+          // Текущие пробуждения
+          const curBox = document.getElementById('currentAwakeningsBox');
+          const curCount = document.getElementById('currentAwakeningsCount');
+          const curList = document.getElementById('currentAwakeningsList');
+          if (state.currentAwakenings.length > 0) {
+            curBox.style.display = 'block';
+            curCount.textContent = String(state.currentAwakenings.length);
+            curList.innerHTML = state.currentAwakenings
+              .map((a) => {
+                const badge = a.source === 'auto' ? 'экран' : 'вручную';
+                return '<span class="chip">' + formatTime(a.time) + ' <span class="chip-badge">(' + badge + ')</span></span>';
+              })
+              .join('');
+          } else {
+            curBox.style.display = 'none';
+          }
+        } else {
+          btn.classList.remove('is-sleeping');
+          btnLabel.textContent = 'Ушёл спать';
+          btnSub.textContent = 'Нажмите перед сном';
+          btnIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+          liveBox.classList.remove('visible');
+          statusPill.classList.remove('sleeping');
+          statusText.textContent = 'Бодрствую';
+          stopSleepTimerLoop();
+        }
+
+        // История сна
+        const listEl = document.getElementById('sleepHistoryList');
+        const countEl = document.getElementById('sleepHistoryCount');
+        countEl.textContent = String(state.sleepHistory.length);
+
+        if (state.sleepHistory.length === 0) {
+          listEl.innerHTML = '<div class="card empty-state">Записей сна пока нет. Нажмите «Ушёл спать» перед сном.</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.sleepHistory
+          .slice(0, 30)
+          .map((item) => {
+            const awakeCount = Array.isArray(item.awakenings) ? item.awakenings.length : 0;
+            const awakeChips = awakeCount
+              ? item.awakenings
+                  .map((a) => '<span class="chip">' + formatTime(a.time) + ' <span class="chip-badge">(' + (a.source === 'auto' ? 'экран' : 'вручную') + ')</span></span>')
+                  .join('')
+              : '';
+
+            return (
+              '<div class="history-item">' +
+                '<div class="history-top">' +
+                  '<div>' +
+                    '<div class="history-date">' + formatDateFull(item.end) + '</div>' +
+                    '<div class="history-times">' + formatTime(item.start) + ' → ' + formatTime(item.end) + '</div>' +
+                  '</div>' +
+                  '<div class="history-duration">' + formatDurationHM(item.durationMs) + '</div>' +
+                '</div>' +
+                '<div class="history-meta">' +
+                  (awakeCount > 0
+                    ? '<button type="button" class="awake-toggle-btn has-awakenings" data-toggle-awake="' + item.id + '">Пробуждений: ' + awakeCount + ' ▾</button>'
+                    : '<span class="awake-toggle-btn">Без пробуждений</span>') +
+                  '<button type="button" class="icon-delete-btn" data-delete-sleep="' + item.id + '" aria-label="Удалить запись">' +
+                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                  '</button>' +
+                '</div>' +
+                (awakeCount > 0
+                  ? '<div class="awake-details" id="awake-' + item.id + '"><div class="awakening-chips">' + awakeChips + '</div></div>'
+                  : '') +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      /* ==========================================
+         ЛОГИКА ВКЛАДКИ 2: ОПОЗДАНИЯ
+         ========================================== */
+      function recordLateness() {
+        const input = document.getElementById('lateNoteInput');
+        const note = input.value.trim();
+        const now = Date.now();
+        state.latenessHistory.unshift({
+          id: generateId(),
+          time: now,
+          note: note
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast('Опоздание записано: ' + formatTime(now));
+      }
+
+      function renderLatenessTab() {
+        const now = Date.now();
+        const todayStart = getStartOfDay(now);
+        const weekStart = getStartOfWeekMonday(now);
+
+        let todayCount = 0;
+        let weekCount = 0;
+        state.latenessHistory.forEach((item) => {
+          if (item.time >= todayStart) todayCount++;
+          if (item.time >= weekStart) weekCount++;
+        });
+
+        // Дней без опозданий
+        let streakText = '—';
+        if (state.latenessHistory.length > 0) {
+          const latestTs = Math.max.apply(null, state.latenessHistory.map((x) => x.time));
+          const diffDays = Math.floor((todayStart - getStartOfDay(latestTs)) / 86400000);
+          streakText = String(Math.max(0, diffDays));
+        }
+
+        document.getElementById('lateTodayCount').textContent = String(todayCount);
+        document.getElementById('lateWeekCount').textContent = String(weekCount);
+        document.getElementById('lateStreakDays').textContent = streakText;
+
+        const listEl = document.getElementById('lateHistoryList');
+        const countEl = document.getElementById('lateHistoryCount');
+        countEl.textContent = String(state.latenessHistory.length);
+
+        if (state.latenessHistory.length === 0) {
+          listEl.innerHTML = '<div class="card empty-state">Опозданий пока нет. Так держать!</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.latenessHistory
+          .slice(0, 40)
+          .map((item) => {
+            return (
+              '<div class="history-item">' +
+                '<div class="history-top">' +
+                  '<div>' +
+                    '<div class="history-date">' + formatDateFull(item.time) + '</div>' +
+                    '<div class="history-times">Зафиксировано в ' + formatTime(item.time) + '</div>' +
+                    (item.note ? '<div class="late-item-note">' + escapeHtml(item.note) + '</div>' : '') +
+                  '</div>' +
+                  '<button type="button" class="icon-delete-btn" data-delete-late="' + item.id + '" aria-label="Удалить опоздание">' +
+                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      /* ==========================================
+         ЛОГИКА ВКЛАДКИ 3: СВОДКА И ГРАФИКИ (SVG)
+         ========================================== */
+      function getPeriodCutoff(period) {
+        const now = Date.now();
+        const todayStart = getStartOfDay(now);
+        if (period === 'day') return todayStart;
+        if (period === 'week') return todayStart - 6 * 86400000;
+        if (period === 'month') return todayStart - 29 * 86400000;
+        return 0;
+      }
+
+      function renderSummaryTab() {
+        const cutoff = getPeriodCutoff(currentPeriod);
+        const periodNames = {
+          day: 'За сегодня',
+          week: 'За 7 дней',
+          month: 'За 30 дней',
+          all: 'За всё время'
+        };
+        document.getElementById('summaryPeriodLabel').textContent = periodNames[currentPeriod];
+
+        const sleeps = state.sleepHistory.filter((s) => s.end >= cutoff);
+        const lates = state.latenessHistory.filter((l) => l.time >= cutoff);
+
+        // Метрики сна
+        const totalNights = sleeps.length;
+        const totalDurationMs = sleeps.reduce((sum, s) => sum + (s.durationMs || 0), 0);
+        const totalAwake = sleeps.reduce((sum, s) => sum + (Array.isArray(s.awakenings) ? s.awakenings.length : 0), 0);
+
+        document.getElementById('statAvgSleep').textContent = totalNights > 0 ? formatDurationHM(totalDurationMs / totalNights) : '—';
+        document.getElementById('statTotalNights').textContent = String(totalNights);
+        document.getElementById('statTotalAwake').textContent = String(totalAwake);
+        document.getElementById('statAvgAwake').textContent = totalNights > 0 ? (totalAwake / totalNights).toFixed(1) : '0';
+
+        // График сна
+        renderSleepChart(sleeps);
+
+        // Статистика и график опозданий
+        document.getElementById('latePeriodTotal').textContent = lates.length + ' за период';
+        renderLatenessChart(lates);
+      }
+
+      function buildDayBuckets(daysCount) {
+        const buckets = [];
+        const todayStart = getStartOfDay(Date.now());
+        for (let i = daysCount - 1; i >= 0; i--) {
+          const ts = todayStart - i * 86400000;
+          const d = new Date(ts);
+          buckets.push({
+            key: getDateKey(ts),
+            label: pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1),
+            value: 0
+          });
+        }
+        return buckets;
+      }
+
+      function renderSleepChart(sleeps) {
+        const container = document.getElementById('sleepChartContainer');
+        let buckets = [];
+
+        if (currentPeriod === 'day') {
+          buckets = buildDayBuckets(1);
+        } else if (currentPeriod === 'week') {
+          buckets = buildDayBuckets(7);
+        } else if (currentPeriod === 'month') {
+          buckets = buildDayBuckets(14); // последние 14 дней для читаемости на смартфоне
+        } else {
+          // Всё время: берём до 14 последних уникальных дней с записями
+          const map = new Map();
+          sleeps
+            .slice()
+            .reverse()
+            .forEach((s) => {
+              const k = getDateKey(s.end);
+              map.set(k, (map.get(k) || 0) + s.durationMs / 3600000);
+            });
+          const entries = Array.from(map.entries()).slice(-14);
+          buckets = entries.map(([k, v]) => {
+            const parts = k.split('-');
+            return { key: k, label: parts[2] + '.' + parts[1], value: v };
+          });
+        }
+
+        if (currentPeriod !== 'all') {
+          const map = new Map(buckets.map((b) => [b.key, b]));
+          sleeps.forEach((s) => {
+            const b = map.get(getDateKey(s.end));
+            if (b) b.value += s.durationMs / 3600000;
+          });
+        }
+
+        if (buckets.length === 0) {
+          container.innerHTML = '<div class="empty-state" style="padding:18px 0;">Нет данных для графика</div>';
+          return;
+        }
+
+        const width = Math.max(320, buckets.length * 42);
+        const height = 175;
+        const padTop = 22;
+        const padBottom = 26;
+        const padLeft = 10;
+        const padRight = 10;
+        const chartH = height - padTop - padBottom;
+        const maxHours = Math.max(10, Math.ceil(Math.max.apply(null, buckets.map((b) => b.value)) + 1));
+
+        const targetY = padTop + chartH - (8 / maxHours) * chartH;
+        const colW = (width - padLeft - padRight) / buckets.length;
+        const barW = Math.min(24, Math.max(12, colW * 0.56));
+
+        let barsSvg = '';
+        buckets.forEach((b, idx) => {
+          const cx = padLeft + idx * colW + colW / 2;
+          const barH = Math.max(2, (b.value / maxHours) * chartH);
+          const y = padTop + chartH - barH;
+          const fill = b.value >= 7.5 ? '#818cf8' : b.value > 0 ? '#6366f1' : '#334155';
+          const valLabel = b.value > 0 ? b.value.toFixed(1) : '';
+
+          barsSvg +=
+            '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="5" fill="' + fill + '"></rect>' +
+            (valLabel
+              ? '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">' + valLabel + '</text>'
+              : '') +
+            '<text x="' + cx.toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle" fill="#94a3b8" font-size="10">' + b.label + '</text>';
+        });
+
+        container.innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
+            '<line x1="' + padLeft + '" y1="' + targetY.toFixed(1) + '" x2="' + (width - padRight) + '" y2="' + targetY.toFixed(1) + '" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7"></line>' +
+            '<text x="' + (width - padRight - 2) + '" y="' + (targetY - 4).toFixed(1) + '" text-anchor="end" fill="#34d399" font-size="9">8 ч</text>' +
+            barsSvg +
+          '</svg>';
+      }
+
+      function renderLatenessChart(lates) {
+        const container = document.getElementById('lateChartContainer');
+        let buckets = [];
+
+        if (currentPeriod === 'day') {
+          buckets = buildDayBuckets(1);
+        } else if (currentPeriod === 'week') {
+          buckets = buildDayBuckets(7);
+        } else if (currentPeriod === 'month') {
+          buckets = buildDayBuckets(14);
+        } else {
+          const map = new Map();
+          lates
+            .slice()
+            .reverse()
+            .forEach((l) => {
+              const k = getDateKey(l.time);
+              map.set(k, (map.get(k) || 0) + 1);
+            });
+          const entries = Array.from(map.entries()).slice(-14);
+          buckets = entries.map(([k, v]) => {
+            const parts = k.split('-');
+            return { key: k, label: parts[2] + '.' + parts[1], value: v };
+          });
+        }
+
+        if (currentPeriod !== 'all') {
+          const map = new Map(buckets.map((b) => [b.key, b]));
+          lates.forEach((l) => {
+            const b = map.get(getDateKey(l.time));
+            if (b) b.value += 1;
+          });
+        }
+
+        if (buckets.length === 0) {
+          container.innerHTML = '<div class="empty-state" style="padding:18px 0;">Опозданий за этот период нет</div>';
+          return;
+        }
+
+        const width = Math.max(320, buckets.length * 42);
+        const height = 145;
+        const padTop = 22;
+        const padBottom = 26;
+        const padLeft = 10;
+        const padRight = 10;
+        const chartH = height - padTop - padBottom;
+        const maxVal = Math.max(3, Math.max.apply(null, buckets.map((b) => b.value)));
+
+        const colW = (width - padLeft - padRight) / buckets.length;
+        const barW = Math.min(24, Math.max(12, colW * 0.56));
+
+        let barsSvg = '';
+        buckets.forEach((b, idx) => {
+          const cx = padLeft + idx * colW + colW / 2;
+          const barH = b.value > 0 ? Math.max(6, (b.value / maxVal) * chartH) : 3;
+          const y = padTop + chartH - barH;
+          const fill = b.value > 0 ? '#f59e0b' : '#334155';
+
+          barsSvg +=
+            '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="5" fill="' + fill + '"></rect>' +
+            (b.value > 0
+              ? '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">' + b.value + '</text>'
+              : '') +
+            '<text x="' + cx.toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle" fill="#94a3b8" font-size="10">' + b.label + '</text>';
+        });
+
+        container.innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
+            barsSvg +
+          '</svg>';
+      }
+
+      /* ==========================================
+         ЭКСПОРТ И ИМПОРТ ДАННЫХ
+         ========================================== */
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJson() {
+        const payload = {
+          app: 'Трекер сна и опозданий',
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const dateTag = getDateKey(Date.now());
+        downloadFile(JSON.stringify(payload, null, 2), 'sleep-lateness-backup-' + dateTag + '.json', 'application/json');
+        showToast('Бэкап JSON скачан');
+      }
+
+      function csvEscape(val) {
+        const s = String(val == null ? '' : val);
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function exportCsv() {
+        const rows = [
+          ['Тип', 'Дата', 'Начало / Время', 'Конец', 'Длительность (мин)', 'Пробуждения', 'Комментарий']
+        ];
+
+        state.sleepHistory.forEach((s) => {
+          const awakeStr = (s.awakenings || []).map((a) => formatTime(a.time)).join(', ');
+          rows.push([
+            'Сон',
+            getDateKey(s.end),
+            formatTime(s.start),
+            formatTime(s.end),
+            Math.round((s.durationMs || 0) / 60000),
+            awakeStr,
+            ''
+          ]);
+        });
+
+        state.latenessHistory.forEach((l) => {
+          rows.push([
+            'Опоздание',
+            getDateKey(l.time),
+            formatTime(l.time),
+            '',
+            '',
+            '',
+            l.note || ''
+          ]);
+        });
+
+        const csvContent = '\uFEFF' + rows.map((r) => r.map(csvEscape).join(';')).join('\r\n');
+        const dateTag = getDateKey(Date.now());
+        downloadFile(csvContent, 'sleep-lateness-table-' + dateTag + '.csv', 'text/csv;charset=utf-8;');
+        showToast('Таблица CSV скачана');
+      }
+
+      function handleImportJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const imported = parsed.data ? parsed.data : parsed;
+            if (!Array.isArray(imported.sleepHistory) || !Array.isArray(imported.latenessHistory)) {
+              throw new Error('Неверный формат файла');
+            }
+            state = {
+              isSleeping: Boolean(imported.isSleeping),
+              currentSleepStart: typeof imported.currentSleepStart === 'number' ? imported.currentSleepStart : null,
+              currentAwakenings: Array.isArray(imported.currentAwakenings) ? imported.currentAwakenings : [],
+              autoDetectScreen: imported.autoDetectScreen !== false,
+              sleepHistory: imported.sleepHistory,
+              latenessHistory: imported.latenessHistory
+            };
+            saveState();
+            renderAll();
+            showToast('Бэкап успешно загружен');
+          } catch (err) {
+            console.error(err);
+            showToast('Ошибка: некорректный JSON-файл');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ==========================================
+         ОБЩИЙ РЕНДЕР И СОБЫТИЯ
+         ========================================== */
+      function renderHeaderDate() {
+        document.getElementById('headerDate').textContent = new Date().toLocaleDateString('ru-RU', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        });
+      }
+
+      function renderAll() {
+        renderHeaderDate();
+        renderSleepTab();
+        renderLatenessTab();
+        renderSummaryTab();
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        const panel = document.getElementById('tab-' + tabName);
+        const navBtn = document.querySelector('.nav-btn[data-tab="' + tabName + '"]');
+        if (panel) panel.classList.add('active');
+        if (navBtn) navBtn.classList.add('active');
+        if (tabName === 'summary') renderSummaryTab();
+      }
+
+      function initEvents() {
+        // Навигация
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Сон
+        document.getElementById('sleepToggleBtn').addEventListener('click', toggleSleep);
+        document.getElementById('manualAwakeBtn').addEventListener('click', () => recordIntermediateAwakening('manual'));
+        document.getElementById('autoDetectToggle').addEventListener('change', (e) => {
+          state.autoDetectScreen = e.target.checked;
+          saveState();
+          showToast(state.autoDetectScreen ? 'Отслеживание экрана включено' : 'Отслеживание экрана выключено');
+        });
+
+        // Авто-детектор возврата на экран/вкладку
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            recordIntermediateAwakening('auto');
+          }
+        });
+        window.addEventListener('focus', () => {
+          recordIntermediateAwakening('auto');
+        });
+
+        // Делегирование кликов в истории сна (раскрытие пробуждений и удаление)
+        document.getElementById('sleepHistoryList').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-awake]');
+          if (toggleBtn) {
+            const id = toggleBtn.getAttribute('data-toggle-awake');
+            const details = document.getElementById('awake-' + id);
+            if (details) details.classList.toggle('open');
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-sleep]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-sleep');
+            openConfirm('Удалить запись сна?', 'Запись будет удалена из истории без возможности восстановления.', 'Удалить', () => {
+              state.sleepHistory = state.sleepHistory.filter((item) => item.id !== id);
+              saveState();
+              renderAll();
+              showToast('Запись сна удалена');
+            });
+          }
+        });
+
+        // Опоздания
+        document.getElementById('recordLateBtn').addEventListener('click', recordLateness);
+        document.getElementById('lateNoteInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') recordLateness();
+        });
+
+        document.getElementById('lateHistoryList').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-late]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-late');
+            openConfirm('Удалить опоздание?', 'Эта запись будет удалена из истории.', 'Удалить', () => {
+              state.latenessHistory = state.latenessHistory.filter((item) => item.id !== id);
+              saveState();
+              renderAll();
+              showToast('Запись удалена');
+            });
+          }
+        });
+
+        // Переключатель периода в сводке
+        document.getElementById('periodSwitcher').addEventListener('click', (e) => {
+          const btn = e.target.closest('.period-btn');
+          if (!btn) return;
+          currentPeriod = btn.dataset.period;
+          document.querySelectorAll('.period-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderSummaryTab();
+        });
+
+        // Бэкап и очистка
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+          document.getElementById('importFileInput').click();
+        });
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleImportJsonFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+          openConfirm(
+            'Очистить все данные?',
+            'Вся история сна, пробуждений и опозданий будет удалена. Рекомендуем сначала скачать JSON-бэкап.',
+            'Очистить всё',
+            () => {
+              state = structuredCloneSafe(defaultState);
+              saveState();
+              renderAll();
+              showToast('Все данные очищены');
+            }
+          );
+        });
+
+        // Модальное окно подтверждения
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirmModal') closeConfirm();
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (typeof pendingConfirmAction === 'function') {
+            pendingConfirmAction();
+          }
+          closeConfirm();
+        });
+      }
+
+      // Запуск приложения
+      initEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
