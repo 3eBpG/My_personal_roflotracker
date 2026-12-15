@@ -3,44 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0d1117">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Трекер сна и опозданий</title>
+  <title>Трекер сна, состояния и опозданий</title>
   <style>
-    /* =========================
-       БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС
-       ========================= */
     :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-hover: #26354d;
-      --bg-input: #0b1220;
-      --border: rgba(148, 163, 184, 0.14);
+      --bg-main: #0d1117;
+      --bg-card: #161d2b;
+      --bg-card-hover: #1d2638;
+      --bg-input: #101622;
+      --border: #232d42;
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
-
-      /* Акценты сна (индиго / фиолетовый) */
       --sleep-accent: #6366f1;
       --sleep-accent-light: #818cf8;
-      --sleep-glow: rgba(99, 102, 241, 0.35);
-      --sleep-active: #8b5cf6;
-      --sleep-active-glow: rgba(139, 92, 246, 0.42);
-
-      /* Акценты опозданий (янтарный / коралловый) */
+      --sleep-glow: rgba(99, 102, 241, 0.32);
+      --mood-good: #10b981;
       --late-accent: #f59e0b;
       --late-coral: #fb7185;
-      --late-glow: rgba(245, 158, 11, 0.32);
-
-      /* Системные */
+      --late-glow: rgba(245, 158, 11, 0.3);
       --success: #34d399;
       --danger: #f43f5e;
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
       --nav-height: 68px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
 
     * {
@@ -51,53 +41,39 @@
     }
 
     html, body {
-      background-color: #090e1a;
+      min-height: 100%;
+      background-color: var(--bg-main);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 16px;
       line-height: 1.45;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* =========================
-       КОНТЕЙНЕР ПРИЛОЖЕНИЯ
-       ========================= */
     .app-shell {
-      width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       min-height: 100vh;
       margin: 0 auto;
-      background-color: var(--bg-main);
-      position: relative;
+      padding: 16px 16px calc(var(--nav-height) + 28px);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
     }
 
     /* Шапка */
     .app-header {
-      padding: 18px 20px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     .app-title-wrap {
-      display: flex;
-      flex-direction: column;
+      min-width: 0;
     }
 
     .app-title {
       font-size: 1.15rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
       color: var(--text-primary);
     }
@@ -106,68 +82,55 @@
       font-size: 0.78rem;
       color: var(--text-secondary);
       margin-top: 2px;
+      text-transform: capitalize;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
       background: var(--bg-card);
-      color: var(--text-secondary);
       border: 1px solid var(--border);
-    }
-
-    .status-pill.sleeping {
-      background: rgba(139, 92, 246, 0.18);
-      color: #c4b5fd;
-      border-color: rgba(139, 92, 246, 0.4);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--text-muted);
+      background: var(--success);
+    }
+
+    .status-pill.sleeping {
+      border-color: rgba(129, 140, 248, 0.45);
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
     }
 
     .status-pill.sleeping .status-dot {
-      background: #a78bfa;
-      box-shadow: 0 0 8px #a78bfa;
-      animation: pulseDot 1.8s infinite;
+      background: var(--sleep-accent-light);
+      box-shadow: 0 0 8px var(--sleep-accent-light);
     }
 
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    /* Основной контент */
+    /* Вкладки */
     .app-main {
       flex: 1;
-      padding: 18px 16px calc(var(--nav-height) + 24px);
     }
 
     .tab-panel {
       display: none;
-      animation: fadeIn 0.2s ease-out;
     }
 
     .tab-panel.active {
       display: block;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* =========================
-       КАРТОЧКИ И ОБЩИЕ ЭЛЕМЕНТЫ
-       ========================= */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -177,22 +140,13 @@
     }
 
     .section-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      margin: 18px 4px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 26px 14px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 14px 2px 10px;
     }
 
     /* =========================
@@ -202,119 +156,118 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 0 18px;
+      padding: 8px 0 4px;
     }
 
     .sleep-btn {
       width: 196px;
       height: 196px;
       border-radius: 50%;
-      border: 2px solid rgba(129, 140, 248, 0.35);
-      background: radial-gradient(circle at 30% 25%, #4f46e5, #312e81 75%);
+      border: 2px solid rgba(129, 140, 248, 0.4);
+      background: radial-gradient(circle at 30% 25%, #818cf8, #4f46e5 70%, #3730a3);
       color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
-      box-shadow: 0 14px 36px var(--sleep-glow), inset 0 2px 6px rgba(255, 255, 255, 0.18);
-      transition: transform 0.16s ease, box-shadow 0.25s ease, background 0.3s ease;
-      position: relative;
-      user-select: none;
+      box-shadow: 0 14px 36px var(--sleep-glow);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
     }
 
     .sleep-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .sleep-btn.is-sleeping {
-      border-color: rgba(196, 181, 253, 0.55);
-      background: radial-gradient(circle at 30% 25%, #7c3aed, #4c1d95 75%);
-      box-shadow: 0 14px 40px var(--sleep-active-glow), inset 0 2px 8px rgba(255, 255, 255, 0.2);
+      border-color: rgba(52, 211, 153, 0.5);
+      background: radial-gradient(circle at 30% 25%, #34d399, #059669 72%, #065f46);
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.32);
     }
 
     .sleep-btn-icon {
-      width: 42px;
-      height: 42px;
-      color: #e0e7ff;
+      width: 38px;
+      height: 38px;
     }
 
     .sleep-btn-label {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 1.25rem;
+      font-weight: 800;
     }
 
     .sleep-btn-sub {
-      font-size: 0.8rem;
-      color: rgba(224, 231, 255, 0.82);
+      font-size: 0.78rem;
+      opacity: 0.88;
     }
 
-    /* Инфо во время сна */
     .sleep-live-box {
       width: 100%;
       margin-top: 18px;
-      text-align: center;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
       display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     .sleep-live-box.visible {
-      display: block;
+      display: flex;
     }
 
     .sleep-timer {
       font-size: 2rem;
-      font-weight: 700;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: #e0e7ff;
       letter-spacing: 0.03em;
+      color: var(--sleep-accent-light);
     }
 
     .sleep-started-at {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text-secondary);
-      margin-top: 2px;
-      margin-bottom: 14px;
     }
 
     .btn-secondary {
       width: 100%;
-      padding: 12px 16px;
+      min-height: 48px;
+      padding: 12px 14px;
       border-radius: var(--radius-md);
       border: 1px solid rgba(129, 140, 248, 0.35);
-      background: rgba(99, 102, 241, 0.14);
+      background: rgba(99, 102, 241, 0.12);
       color: #c7d2fe;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.18s ease, transform 0.12s ease;
+      transition: background 0.16s, transform 0.12s;
     }
 
     .btn-secondary:active {
       transform: scale(0.98);
-      background: rgba(99, 102, 241, 0.24);
+      background: rgba(99, 102, 241, 0.22);
     }
 
     .current-awakenings {
-      margin-top: 12px;
-      text-align: left;
-      background: rgba(15, 23, 42, 0.55);
+      width: 100%;
+      background: rgba(13, 17, 23, 0.55);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
+      margin-top: 4px;
     }
 
     .current-awakenings-title {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
     }
 
     .awakening-chips {
@@ -324,23 +277,48 @@
     }
 
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
       font-size: 0.76rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(139, 92, 246, 0.16);
-      color: #ddd6fe;
-      border: 1px solid rgba(139, 92, 246, 0.28);
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
     }
 
     .chip-badge {
-      font-size: 0.68rem;
-      opacity: 0.75;
+      opacity: 0.78;
+      font-weight: 500;
     }
 
-    /* Тумблер отслеживания экрана */
+    .post-sleep-card {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(22, 29, 43, 0.96));
+    }
+
+    .post-sleep-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .post-sleep-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    .post-sleep-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
     .toggle-row {
       display: flex;
       align-items: center;
@@ -349,16 +327,23 @@
     }
 
     .toggle-label {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       color: var(--text-primary);
+      cursor: pointer;
     }
 
     .toggle-hint {
       font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      line-height: 1.4;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .toggle-hint code {
+      background: rgba(13, 17, 23, 0.8);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #c7d2fe;
     }
 
     .switch {
@@ -379,21 +364,21 @@
       position: absolute;
       cursor: pointer;
       inset: 0;
-      background-color: #334155;
+      background-color: #263147;
       border-radius: 999px;
-      transition: 0.22s;
+      transition: 0.2s;
     }
 
     .slider::before {
-      content: "";
       position: absolute;
+      content: "";
       height: 22px;
       width: 22px;
       left: 3px;
       bottom: 3px;
-      background-color: #f8fafc;
+      background-color: #ffffff;
       border-radius: 50%;
-      transition: 0.22s;
+      transition: 0.2s;
     }
 
     .switch input:checked + .slider {
@@ -404,7 +389,7 @@
       transform: translateX(20px);
     }
 
-    /* Список истории сна */
+    /* Списки истории */
     .history-list {
       display: flex;
       flex-direction: column;
@@ -426,55 +411,53 @@
     }
 
     .history-date {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-bottom: 3px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: capitalize;
     }
 
     .history-times {
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: var(--text-primary);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
     .history-duration {
-      font-size: 1.02rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
       color: var(--sleep-accent-light);
       white-space: nowrap;
     }
 
     .history-meta {
-      margin-top: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(35, 45, 66, 0.9);
     }
 
     .awake-toggle-btn {
-      background: rgba(148, 163, 184, 0.1);
+      background: transparent;
       border: none;
-      color: var(--text-secondary);
       font-size: 0.78rem;
-      padding: 5px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
     }
 
     .awake-toggle-btn.has-awakenings {
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.14);
+      color: #fde68a;
+      cursor: pointer;
     }
 
     .awake-details {
       display: none;
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px solid rgba(35, 45, 66, 0.6);
     }
 
     .awake-details.open {
@@ -482,15 +465,17 @@
     }
 
     .icon-delete-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
       background: transparent;
-      border: none;
       color: var(--text-muted);
-      padding: 6px;
-      border-radius: 8px;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: color 0.16s, background 0.16s;
     }
 
     .icon-delete-btn:active {
@@ -498,45 +483,403 @@
       background: rgba(244, 63, 94, 0.12);
     }
 
+    .empty-state {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      padding: 22px 14px;
+    }
+
     /* =========================
-       ВКЛАДКА 2: ОПОЗДАНИЯ
+       ВКЛАДКА 2: СОСТОЯНИЕ (4 БОЛЬШИЕ КНОПКИ)
        ========================= */
-    .late-hero {
+    .state-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .big-state-btn {
+      min-height: 132px;
+      padding: 16px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .big-state-btn:active {
+      transform: scale(0.96);
+    }
+
+    .big-state-btn.btn-headache {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: linear-gradient(155deg, rgba(244, 63, 94, 0.14), rgba(22, 29, 43, 0.96));
+    }
+
+    .big-state-btn.btn-energy {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), rgba(22, 29, 43, 0.96));
+    }
+
+    .big-state-btn.btn-citramon {
+      border-color: rgba(245, 158, 11, 0.38);
+      background: linear-gradient(155deg, rgba(245, 158, 11, 0.15), rgba(22, 29, 43, 0.96));
+    }
+
+    .big-state-btn.btn-other {
+      border-color: rgba(99, 102, 241, 0.38);
+      background: linear-gradient(155deg, rgba(99, 102, 241, 0.15), rgba(22, 29, 43, 0.96));
+    }
+
+    .big-btn-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .big-btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 17, 23, 0.55);
+    }
+
+    .btn-headache .big-btn-icon { color: #fda4af; }
+    .btn-energy .big-btn-icon { color: #6ee7b7; }
+    .btn-citramon .big-btn-icon { color: #fcd34d; }
+    .btn-other .big-btn-icon { color: #a5b4fc; }
+
+    .big-btn-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.65);
+      color: var(--text-secondary);
+    }
+
+    .big-btn-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 10px;
+    }
+
+    .big-btn-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .btn-headache .big-btn-status.has-val { color: #fda4af; }
+    .btn-energy .big-btn-status.has-val { color: #6ee7b7; }
+    .btn-citramon .big-btn-status.has-val { color: #fcd34d; }
+    .btn-other .big-btn-status.has-val { color: #a5b4fc; }
+
+    /* Выезжающее подменю (Bottom Sheet Modal) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 55;
+      padding: 0;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+      animation: fadeSheetBg 0.18s ease-out;
+    }
+
+    @keyframes fadeSheetBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0));
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.65);
+      animation: slideUpSheet 0.22s ease-out;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    @keyframes slideUpSheet {
+      from { transform: translateY(36px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sheet-close-btn {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .scale-5-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .scale-btn {
+      min-height: 60px;
+      padding: 8px 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 10px 0 6px;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.18s, background 0.18s, color 0.18s;
     }
 
-    .late-input {
+    .scale-btn:active {
+      transform: scale(0.95);
+    }
+
+    .scale-num {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .scale-txt {
+      font-size: 0.65rem;
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    /* Цвета шкалы головной боли */
+    .headache-scale .scale-btn.active[data-val="1"] { background: rgba(251, 191, 36, 0.16); border-color: #fbbf24; color: #fde68a; }
+    .headache-scale .scale-btn.active[data-val="2"] { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fcd34d; }
+    .headache-scale .scale-btn.active[data-val="3"] { background: rgba(249, 115, 22, 0.24); border-color: #f97316; color: #fdba74; }
+    .headache-scale .scale-btn.active[data-val="4"] { background: rgba(244, 63, 94, 0.24); border-color: #f43f5e; color: #fda4af; }
+    .headache-scale .scale-btn.active[data-val="5"] { background: rgba(225, 29, 72, 0.34); border-color: #fb7185; color: #ffe4e6; }
+
+    /* Цвета шкалы сил */
+    .energy-scale .scale-btn.active[data-val="1"] { background: rgba(244, 63, 94, 0.22); border-color: #f43f5e; color: #fda4af; }
+    .energy-scale .scale-btn.active[data-val="2"] { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fcd34d; }
+    .energy-scale .scale-btn.active[data-val="3"] { background: rgba(99, 102, 241, 0.22); border-color: #6366f1; color: #c7d2fe; }
+    .energy-scale .scale-btn.active[data-val="4"] { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
+    .energy-scale .scale-btn.active[data-val="5"] { background: rgba(16, 185, 129, 0.32); border-color: #34d399; color: #a7f3d0; }
+
+    /* Особая кнопка 6/5 */
+    .special-6-btn {
       width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.08);
+      color: #fde047;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .special-6-btn:active {
+      transform: scale(0.98);
+    }
+
+    .special-6-btn.active {
+      border-style: solid;
+      border-color: #facc15;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.26), rgba(16, 185, 129, 0.22));
+      color: #fef08a;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.22);
+    }
+
+    .recent-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .recent-chip-btn {
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: rgba(99, 102, 241, 0.12);
+      color: #c7d2fe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .recent-chip-btn:active {
+      transform: scale(0.95);
+      background: rgba(99, 102, 241, 0.25);
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      min-height: 48px;
       padding: 12px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--bg-input);
       color: var(--text-primary);
+      font-family: var(--font-sans);
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s;
     }
 
-    .late-input::placeholder {
+    .text-area {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .text-input::placeholder, .text-area::placeholder {
       color: var(--text-muted);
     }
 
-    .late-input:focus {
-      border-color: var(--late-accent);
+    .text-input:focus, .text-area:focus {
+      border-color: var(--sleep-accent);
+    }
+
+    .sheet-save-btn {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      border: none;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease;
+    }
+
+    .sheet-save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .sheet-save-btn.save-headache {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.3);
+    }
+
+    .sheet-save-btn.save-energy {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+
+    .sheet-save-btn.save-other {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.3);
+    }
+
+    /* Бейджи в ленте сегодняшних записей */
+    .feed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .feed-badge.headache { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+    .feed-badge.energy { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .feed-badge.energy-special { background: rgba(250, 204, 21, 0.22); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.45); }
+    .feed-badge.citramon { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .feed-badge.other { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
+
+    /* =========================
+       ВКЛАДКА 3: ОПОЗДАНИЯ
+       ========================= */
+    .late-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0 4px;
     }
 
     .late-btn {
       width: 100%;
-      padding: 18px 20px;
+      min-height: 56px;
+      padding: 16px 20px;
       border-radius: var(--radius-lg);
       border: 1px solid rgba(251, 191, 36, 0.4);
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #ffffff;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -592,7 +935,7 @@
     }
 
     /* =========================
-       ВКЛАДКА 3: СВОДКА
+       ВКЛАДКА 4: СВОДКА
        ========================= */
     .period-switcher {
       display: grid;
@@ -606,12 +949,13 @@
     }
 
     .period-btn {
+      min-height: 42px;
       background: transparent;
       border: none;
       color: var(--text-secondary);
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 9px 4px;
+      padding: 8px 4px;
       border-radius: 10px;
       cursor: pointer;
       transition: background 0.18s, color 0.18s;
@@ -630,7 +974,7 @@
     }
 
     .metric-box {
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(13, 17, 23, 0.65);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 11px 12px;
@@ -643,7 +987,17 @@
     }
 
     .metric-val.sleep-c { color: var(--sleep-accent-light); }
+    .metric-val.mood-c { color: var(--mood-good); }
+    .metric-val.headache-c { color: #fda4af; }
+    .metric-val.citramon-c { color: #fcd34d; }
+    .metric-val.other-c { color: #a5b4fc; }
     .metric-val.late-c { color: var(--late-coral); }
+
+    .metric-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
     .metric-lbl {
       font-size: 0.74rem;
@@ -652,19 +1006,31 @@
     }
 
     .chart-title {
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .chart-legend {
       font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 400;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 3px;
     }
 
     .chart-container {
@@ -676,7 +1042,153 @@
     .chart-svg {
       display: block;
       width: 100%;
-      min-height: 170px;
+      min-height: 185px;
+    }
+
+    /* Карточка выбранного дня под графиком */
+    .day-inspector {
+      margin-top: 12px;
+      background: rgba(13, 17, 23, 0.75);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .day-inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #c7d2fe;
+    }
+
+    .day-inspector-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(35, 45, 66, 0.8);
+      gap: 10px;
+    }
+
+    .day-inspector-row:last-child {
+      border-bottom: none;
+    }
+
+    .day-inspector-lbl {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .day-inspector-val {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Блок 2: Аналитика связи сна и состояния */
+    .correlation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .corr-row {
+      background: rgba(13, 17, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .corr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .corr-stats {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .corr-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #232d42;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .corr-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .insight-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      font-size: 0.8rem;
+      color: #e0e7ff;
+      line-height: 1.45;
+    }
+
+    /* Единая таблица/лента по дням */
+    .timeline-day-card {
+      background: rgba(13, 17, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-day-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-date {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timeline-cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .timeline-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .timeline-cell-title {
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      margin-bottom: 2px;
+    }
+
+    .other-breakdown-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
     }
 
     /* Блок данных и бэкапа */
@@ -687,10 +1199,11 @@
     }
 
     .btn-action {
+      min-height: 48px;
       padding: 12px 10px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(13, 17, 23, 0.75);
       color: var(--text-primary);
       font-size: 0.84rem;
       font-weight: 600;
@@ -713,7 +1226,7 @@
     }
 
     /* =========================
-       НИЖНЯЯ НАВИГАЦИЯ
+       НИЖНЯЯ НАВИГАЦИЯ (4 ВКЛАДКИ)
        ========================= */
     .bottom-nav {
       position: fixed;
@@ -721,14 +1234,14 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       height: var(--nav-height);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(13, 17, 23, 0.95);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 30;
       padding-bottom: env(safe-area-inset-bottom, 0);
     }
@@ -742,24 +1255,21 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       transition: color 0.18s;
     }
 
     .nav-btn svg {
-      width: 23px;
-      height: 23px;
+      width: 22px;
+      height: 22px;
     }
 
-    .nav-btn.active {
-      color: var(--sleep-accent-light);
-    }
-
-    .nav-btn.active[data-tab="lateness"] {
-      color: var(--late-accent);
-    }
+    .nav-btn.active[data-tab="sleep"] { color: var(--sleep-accent-light); }
+    .nav-btn.active[data-tab="mood"] { color: var(--mood-good); }
+    .nav-btn.active[data-tab="lateness"] { color: var(--late-accent); }
+    .nav-btn.active[data-tab="summary"] { color: #c4b5fd; }
 
     /* =========================
        ТОСТЫ И МОДАЛЬНОЕ ОКНО
@@ -769,31 +1279,46 @@
       bottom: calc(var(--nav-height) + 16px);
       left: 50%;
       transform: translateX(-50%) translateY(16px);
-      background: #1e293b;
+      background: #1e283b;
       color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
-      z-index: 50;
-      max-width: 90%;
-      text-align: center;
+      z-index: 70;
+      max-width: 92%;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo-btn {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.75);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -835,6 +1360,7 @@
     }
 
     .modal-btn {
+      min-height: 44px;
       padding: 10px 16px;
       border-radius: 10px;
       border: none;
@@ -859,7 +1385,7 @@
     <!-- Шапка приложения -->
     <header class="app-header">
       <div class="app-title-wrap">
-        <div class="app-title">Трекер сна и опозданий</div>
+        <div class="app-title">Сон, состояние и опоздания</div>
         <div class="app-date" id="headerDate">Загрузка...</div>
       </div>
       <div class="status-pill" id="headerStatusPill">
@@ -875,7 +1401,6 @@
         <div class="card">
           <div class="sleep-hero">
             <button type="button" class="sleep-btn" id="sleepToggleBtn" aria-label="Переключить статус сна">
-              <!-- Иконка луны / солнца обновляется из JS -->
               <svg class="sleep-btn-icon" id="sleepBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
               </svg>
@@ -894,7 +1419,7 @@
                   <line x1="12" y1="8" x2="12" y2="16"></line>
                   <line x1="8" y1="12" x2="16" y2="12"></line>
                 </svg>
-                Промежуточное пробуждение
+                + Промежуточное пробуждение
               </button>
 
               <div class="current-awakenings" id="currentAwakeningsBox" style="display: none;">
@@ -908,17 +1433,32 @@
           </div>
         </div>
 
+        <!-- Быстрый опрос самочувствия после пробуждения -->
+        <!-- Аккуратная кнопка быстрого перехода во вкладку «Состояние» после пробуждения -->
+        <div class="card post-sleep-card" id="postSleepMoodCard" style="display: none;">
+          <div class="post-sleep-head" style="margin-bottom: 8px;">
+            <div class="post-sleep-title">Доброе утро! Отметить состояние?</div>
+            <button type="button" class="post-sleep-close" id="closePostSleepCard" aria-label="Закрыть подсказку">✕</button>
+          </div>
+          <button type="button" class="btn-secondary" id="goToStateTabBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            Перейти во вкладку «Состояние» →
+          </button>
+        </div>
+
         <!-- Настройка детектора экрана -->
         <div class="card">
           <div class="toggle-row">
-            <label class="toggle-label" for="autoDetectToggle">Ловить включения экрана (при открытой вкладке)</label>
+            <label class="toggle-label" for="autoDetectToggle">Ловить включения экрана во время сна</label>
             <label class="switch">
               <input type="checkbox" id="autoDetectToggle" checked>
               <span class="slider"></span>
             </label>
           </div>
           <p class="toggle-hint">
-            Если вы в статусе «Сплю» вернётесь в открытую вкладку, приложение автоматически запишет промежуточное пробуждение (защита от дублей — 15 сек). На заблокированном экране ОС ограничивает работу веб-приложений.
+            В статусе «Сплю» возврат на экран приложения (<code>visibilitychange</code> / <code>focus</code>) автоматически фиксирует промежуточное пробуждение (защита от дублей — 15 сек).
           </p>
         </div>
 
@@ -929,7 +1469,90 @@
         <div class="history-list" id="sleepHistoryList"></div>
       </section>
 
-      <!-- ==================== ВКЛАДКА 2: ОПОЗДАНИЯ ==================== -->
+      <!-- ==================== ВКЛАДКА 2: СОСТОЯНИЕ ==================== -->
+      <section class="tab-panel" id="tab-mood">
+        <div class="state-grid-4">
+          <!-- Кнопка 1: Болит голова -->
+          <button type="button" class="big-state-btn btn-headache" id="openHeadacheSheetBtn">
+            <div class="big-btn-top">
+              <div class="big-btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <span class="big-btn-badge">1–5</span>
+            </div>
+            <div>
+              <div class="big-btn-title">Болит голова</div>
+              <div class="big-btn-status" id="cardHeadacheStatus">Нет записей</div>
+            </div>
+          </button>
+
+          <!-- Кнопка 2: Силы -->
+          <button type="button" class="big-state-btn btn-energy" id="openEnergySheetBtn">
+            <div class="big-btn-top">
+              <div class="big-btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
+                  <line x1="22" y1="11" x2="22" y2="13"></line>
+                  <line x1="6" y1="11" x2="6" y2="13"></line>
+                  <line x1="10" y1="11" x2="10" y2="13"></line>
+                </svg>
+              </div>
+              <span class="big-btn-badge">1–5 + 6/5</span>
+            </div>
+            <div>
+              <div class="big-btn-title">Силы</div>
+              <div class="big-btn-status" id="cardEnergyStatus">Нет записей</div>
+            </div>
+          </button>
+
+          <!-- Кнопка 3: Цитрамон -->
+          <button type="button" class="big-state-btn btn-citramon" id="quickCitramonBtn">
+            <div class="big-btn-top">
+              <div class="big-btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"></path>
+                  <path d="m8.5 8.5 7 7"></path>
+                </svg>
+              </div>
+              <span class="big-btn-badge">+1 тап</span>
+            </div>
+            <div>
+              <div class="big-btn-title">Цитрамон</div>
+              <div class="big-btn-status" id="cardCitramonStatus">Сегодня: 0 шт.</div>
+            </div>
+          </button>
+
+          <!-- Кнопка 4: Иное -->
+          <button type="button" class="big-state-btn btn-other" id="openOtherSheetBtn">
+            <div class="big-btn-top">
+              <div class="big-btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                  <line x1="6" y1="2" x2="6" y2="4"></line>
+                  <line x1="10" y1="2" x2="10" y2="4"></line>
+                  <line x1="14" y1="2" x2="14" y2="4"></line>
+                </svg>
+              </div>
+              <span class="big-btn-badge">+1</span>
+            </div>
+            <div>
+              <div class="big-btn-title">Иное</div>
+              <div class="big-btn-status" id="cardOtherStatus">Сегодня: 0 шт.</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-title">
+          <span>Записи за сегодня</span>
+          <span id="todayStateFeedCount">0</span>
+        </div>
+        <div class="history-list" id="todayStateFeedList"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА 3: ОПОЗДАНИЯ ==================== -->
       <section class="tab-panel" id="tab-lateness">
         <div class="quick-stats-grid">
           <div class="stat-mini">
@@ -938,7 +1561,7 @@
           </div>
           <div class="stat-mini">
             <div class="stat-mini-val" id="lateWeekCount">0</div>
-            <div class="stat-mini-lbl">За эту неделю</div>
+            <div class="stat-mini-lbl">За 7 дней</div>
           </div>
           <div class="stat-mini">
             <div class="stat-mini-val good" id="lateStreakDays">—</div>
@@ -950,9 +1573,9 @@
           <div class="late-hero">
             <input
               type="text"
-              class="late-input"
+              class="text-input"
               id="lateNoteInput"
-              placeholder="Комментарий или на сколько минут (необязательно)"
+              placeholder="Куда или на сколько (например: на работу, транспорт)"
               maxlength="120"
             >
             <button type="button" class="late-btn" id="recordLateBtn">
@@ -972,7 +1595,7 @@
         <div class="history-list" id="lateHistoryList"></div>
       </section>
 
-      <!-- ==================== ВКЛАДКА 3: СВОДКА ==================== -->
+      <!-- ==================== ВКЛАДКА 4: СВОДКА ==================== -->
       <section class="tab-panel" id="tab-summary">
         <div class="period-switcher" id="periodSwitcher">
           <button type="button" class="period-btn" data-period="day">День</button>
@@ -981,51 +1604,100 @@
           <button type="button" class="period-btn" data-period="all">Всё время</button>
         </div>
 
-        <!-- Статистика сна -->
+        <!-- Ключевые метрики периода -->
         <div class="card">
           <div class="chart-title">
-            <span>Статистика сна</span>
+            <span>Ключевые показатели</span>
             <span class="chart-legend" id="summaryPeriodLabel">За 7 дней</span>
           </div>
-          <div class="summary-grid">
+          <div class="summary-grid" style="margin-bottom: 0;">
             <div class="metric-box">
               <div class="metric-val sleep-c" id="statAvgSleep">—</div>
               <div class="metric-lbl">Средний сон</div>
+              <div class="metric-sub" id="statSleepSub">Ночей: 0 • Пробужд.: 0</div>
             </div>
             <div class="metric-box">
-              <div class="metric-val" id="statTotalNights">0</div>
-              <div class="metric-lbl">Всего ночей</div>
+              <div class="metric-val mood-c" id="statAvgEnergy">—</div>
+              <div class="metric-lbl">Силы (шкала 1–5)</div>
+              <div class="metric-sub" id="statEnergySpecialSub">Особых 6/5: 0 раз</div>
             </div>
             <div class="metric-box">
-              <div class="metric-val" id="statTotalAwake">0</div>
-              <div class="metric-lbl">Всего пробуждений</div>
+              <div class="metric-val headache-c" id="statAvgHeadache">—</div>
+              <div class="metric-lbl">Головная боль (1–5)</div>
+              <div class="metric-sub" id="statHeadacheDaysSub">Дней с болью: 0</div>
             </div>
             <div class="metric-box">
-              <div class="metric-val" id="statAvgAwake">0</div>
-              <div class="metric-lbl">В среднем за ночь</div>
+              <div class="metric-val citramon-c" id="statTotalCitramon">0 шт.</div>
+              <div class="metric-lbl">Цитрамон</div>
+              <div class="metric-sub" id="statCitramonSub">Дней приёма: 0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val other-c" id="statTotalOther">0 шт.</div>
+              <div class="metric-lbl">Иное (напитки/преп.)</div>
+              <div class="metric-sub" id="statOtherSub">Уникальных: 0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val late-c" id="statTotalLate">0</div>
+              <div class="metric-lbl">Опоздания</div>
+              <div class="metric-sub" id="statLateStreakSub">Дней без опозданий: —</div>
             </div>
           </div>
-
-          <div class="chart-title" style="margin-top: 6px;">
-            <span>Длительность сна (часы)</span>
-            <span class="chart-legend">Цель: 8 ч</span>
-          </div>
-          <div class="chart-container" id="sleepChartContainer"></div>
+          <div class="other-breakdown-chips" id="otherBreakdownList"></div>
         </div>
 
-        <!-- Статистика опозданий -->
+        <!-- БЛОК 1: Интерактивный совмещённый SVG-график Сон — Силы — Боль -->
         <div class="card">
           <div class="chart-title">
-            <span>Статистика опозданий</span>
+            <span>Сон — Силы — Боль</span>
+            <span class="chart-legend" style="flex-wrap:wrap; justify-content:flex-end;">
+              <span><i class="legend-dot" style="background:#6366f1;"></i>Сон</span>
+              <span><i class="legend-dot" style="background:#10b981;"></i>Силы</span>
+              <span><i class="legend-dot" style="background:#f43f5e;"></i>Боль</span>
+            </span>
+          </div>
+          <div class="chart-container" id="combinedChartContainer"></div>
+
+          <!-- Карточка выбранного дня -->
+          <div class="day-inspector" id="dayInspectorBox">
+            <div class="day-inspector-head">
+              <span id="inspectorDateTitle">Выберите день на графике</span>
+              <span style="font-size:0.74rem; color:var(--text-secondary);">Нажмите на столбец</span>
+            </div>
+            <div id="inspectorContent"></div>
+          </div>
+        </div>
+
+        <!-- БЛОК 2: Автоматическое сопоставление Сон ↔ Силы ↔ Боль ↔ Цитрамон -->
+        <div class="card">
+          <div class="chart-title">
+            <span>Сон ↔ Силы ↔ Боль ↔ Цитрамон</span>
+            <span class="chart-legend">Сравнение</span>
+          </div>
+          <div class="correlation-list" id="correlationList"></div>
+          <div class="insight-box" id="correlationInsight" style="display: none;"></div>
+        </div>
+
+        <!-- БЛОК 3: Единая таблица/лента по дням -->
+        <div class="card">
+          <div class="chart-title">
+            <span>Единая лента по дням</span>
+            <span class="chart-legend" id="timelineDaysCount">0 дн.</span>
+          </div>
+          <div id="dailyComparisonList"></div>
+        </div>
+
+        <!-- БЛОК 4: График опозданий и резервное копирование -->
+        <div class="card">
+          <div class="chart-title">
+            <span>Опоздания по дням</span>
             <span class="chart-legend" id="latePeriodTotal">0 за период</span>
           </div>
           <div class="chart-container" id="lateChartContainer"></div>
         </div>
 
-        <!-- Данные и резервная копия -->
         <div class="card">
           <div class="chart-title">
-            <span>Данные и резервная копия</span>
+            <span>Резервная копия и экспорт</span>
             <span class="chart-legend">Локально</span>
           </div>
           <div class="backup-actions">
@@ -1035,16 +1707,15 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              Скачать JSON
+              Бэкап JSON
             </button>
             <button type="button" class="btn-action" id="exportCsvBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
               </svg>
-              Скачать CSV
+              Таблица CSV
             </button>
             <button type="button" class="btn-action" id="importJsonBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1052,19 +1723,17 @@
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              Загрузить JSON
+              Импорт JSON
             </button>
             <button type="button" class="btn-action danger" id="clearAllBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6"></path>
-                <path d="M14 11v6"></path>
               </svg>
               Очистить всё
             </button>
           </div>
-          <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
         </div>
       </section>
     </main>
@@ -1076,6 +1745,12 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
         <span>Сон</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="mood">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span>Состояние</span>
       </button>
       <button type="button" class="nav-btn" data-tab="lateness">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1095,10 +1770,77 @@
     </nav>
   </div>
 
-  <!-- Всплывающее уведомление -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Всплывающее уведомление (с поддержкой кнопки отмены) -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo-btn" id="toastUndoBtn" style="display:none;">Отменить</button>
+  </div>
 
-  <!-- Модальное окно подтверждения (вместо confirm) -->
+  <!-- Подменю 1: Болит голова -->
+  <div class="sheet-backdrop" id="headacheSheet" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Болит голова</div>
+        <button type="button" class="sheet-close-btn" data-close-sheet="headacheSheet" aria-label="Закрыть">✕</button>
+      </div>
+      <span class="field-label">Интенсивность боли (1–5)</span>
+      <div class="scale-5-grid headache-scale" id="headacheScaleGrid">
+        <button type="button" class="scale-btn" data-val="1"><span class="scale-num">1</span><span class="scale-txt">Слегка</span></button>
+        <button type="button" class="scale-btn" data-val="2"><span class="scale-num">2</span><span class="scale-txt">Умеренно</span></button>
+        <button type="button" class="scale-btn active" data-val="3"><span class="scale-num">3</span><span class="scale-txt">Ощутимо</span></button>
+        <button type="button" class="scale-btn" data-val="4"><span class="scale-num">4</span><span class="scale-txt">Сильно</span></button>
+        <button type="button" class="scale-btn" data-val="5"><span class="scale-num">5</span><span class="scale-txt">Невыносимо</span></button>
+      </div>
+      <label class="field-label" for="headacheCommentInput">Комментарий (необязательно)</label>
+      <textarea class="text-area" id="headacheCommentInput" placeholder="Например: давит виски, после душного помещения..." maxlength="180"></textarea>
+      <button type="button" class="sheet-save-btn save-headache" id="saveHeadacheBtn">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Подменю 2: Силы -->
+  <div class="sheet-backdrop" id="energySheet" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Уровень сил</div>
+        <button type="button" class="sheet-close-btn" data-close-sheet="energySheet" aria-label="Закрыть">✕</button>
+      </div>
+      <span class="field-label">Обычная шкала (5/5 = 100% нормы)</span>
+      <div class="scale-5-grid energy-scale" id="energyScaleGrid">
+        <button type="button" class="scale-btn" data-val="1"><span class="scale-num">1</span><span class="scale-txt">Нет сил</span></button>
+        <button type="button" class="scale-btn" data-val="2"><span class="scale-num">2</span><span class="scale-txt">Мало</span></button>
+        <button type="button" class="scale-btn active" data-val="3"><span class="scale-num">3</span><span class="scale-txt">Норма</span></button>
+        <button type="button" class="scale-btn" data-val="4"><span class="scale-num">4</span><span class="scale-txt">Бодро</span></button>
+        <button type="button" class="scale-btn" data-val="5"><span class="scale-num">5</span><span class="scale-txt">Максимум</span></button>
+      </div>
+      <button type="button" class="special-6-btn" id="energySpecial6Btn">
+        <span>⚡ 6/5 — Особый случай (сил очень много)</span>
+      </button>
+      <label class="field-label" for="energyCommentInput">Комментарий (необязательно)</label>
+      <textarea class="text-area" id="energyCommentInput" placeholder="Что повлияло на уровень энергии..." maxlength="180"></textarea>
+      <button type="button" class="sheet-save-btn save-energy" id="saveEnergyBtn">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Подменю 4: Иное -->
+  <div class="sheet-backdrop" id="otherSheet" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Иное (напиток или препарат)</div>
+        <button type="button" class="sheet-close-btn" data-close-sheet="otherSheet" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="otherRecentWrap" style="display:none;">
+        <span class="field-label">Недавние (нажмите для выбора)</span>
+        <div class="recent-chips-wrap" id="otherRecentChips"></div>
+      </div>
+      <label class="field-label" for="otherNameInput">Название *</label>
+      <input type="text" class="text-input" id="otherNameInput" placeholder="Например: Ибупрофен, Кофе, Магний..." maxlength="48" style="margin-bottom:12px;">
+      <label class="field-label" for="otherCommentInput">Комментарий / дозировка (необязательно)</label>
+      <input type="text" class="text-input" id="otherCommentInput" placeholder="Например: 400 мг, 2 чашки..." maxlength="120">
+      <button type="button" class="sheet-save-btn save-other" id="saveOtherBtn">Добавить (+1)</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-title" id="confirmTitle">Подтверждение</div>
@@ -1115,59 +1857,152 @@
       'use strict';
 
       /* ==========================================
-         КОНСТАНТЫ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         КОНСТАНТЫ И КЛЮЧИ ХРАНЕНИЯ
          ========================================== */
-      const STORAGE_KEY = 'sleep_lateness_tracker_v1';
-      const DEBOUNCE_MS = 15000; // 15 секунд защиты от дублей пробуждений
+      // Строго сохраняем ключи сна и опозданий, чтобы не потерять историю
+      const KEY_SLEEP_RECORDS = 'slt_sleep_records_v1';
+      const KEY_ACTIVE_SLEEP = 'slt_active_sleep_v1';
+      const KEY_LATENESS_RECORDS = 'slt_lateness_records_v1';
+      const KEY_AUTO_DETECT = 'slt_auto_detect_v1';
 
-      const defaultState = {
-        isSleeping: false,
-        currentSleepStart: null,
-        currentAwakenings: [], // [{ time: ms, source: 'auto' | 'manual' }]
-        autoDetectScreen: true,
-        sleepHistory: [],      // [{ id, start, end, durationMs, awakenings }]
-        latenessHistory: []    // [{ id, time, note }]
+      // Новые отдельные ключи для вкладки «Состояние»
+      const KEY_HEADACHE = 'slt_headache_records_v1';
+      const KEY_ENERGY = 'slt_energy_records_v1';
+      const KEY_CITRAMON = 'slt_citramon_records_v1';
+      const KEY_OTHER_INTAKE = 'slt_other_intake_records_v1';
+
+      // Старые монолитные ключи (для разовой мягкой миграции, если данные лежали там)
+      const LEGACY_KEYS = ['sleep_mood_lateness_tracker_v2', 'sleep_lateness_tracker_v1'];
+      const DEBOUNCE_MS = 15000;
+
+      const HEADACHE_LABELS = {
+        1: 'Слегка',
+        2: 'Умеренно',
+        3: 'Ощутимо',
+        4: 'Сильно',
+        5: 'Невыносимо'
       };
 
-      let state = loadState();
+      const ENERGY_LABELS = {
+        1: 'Нет сил',
+        2: 'Мало',
+        3: 'Норма',
+        4: 'Бодро',
+        5: 'Максимум',
+        6: 'Особый случай (6/5)'
+      };
+
+      let state = loadAllState();
       let currentPeriod = 'week';
+      let selectedInspectorDateKey = null;
+      let showWakeupStatePrompt = false;
+
+      // Состояние подменю
+      let draftHeadacheScore = 3;
+      let draftEnergyScore = 3; // 1..5 или 6 (особый случай)
+
       let sleepTimerInterval = null;
       let lastAutoAwakeTs = 0;
       let pendingConfirmAction = null;
+      let toastTimeout = null;
+      let currentToastUndo = null;
 
       /* ==========================================
-         ХРАНИЛИЩЕ (localStorage)
+         ЗАГРУЗКА И СОХРАНЕНИЕ (localStorage)
          ========================================== */
-      function loadState() {
+      function readJsonArray(key) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredCloneSafe(defaultState);
+          const raw = localStorage.getItem(key);
+          if (!raw) return null;
           const parsed = JSON.parse(raw);
-          return {
-            isSleeping: Boolean(parsed.isSleeping),
-            currentSleepStart: typeof parsed.currentSleepStart === 'number' ? parsed.currentSleepStart : null,
-            currentAwakenings: Array.isArray(parsed.currentAwakenings) ? parsed.currentAwakenings : [],
-            autoDetectScreen: parsed.autoDetectScreen !== false,
-            sleepHistory: Array.isArray(parsed.sleepHistory) ? parsed.sleepHistory : [],
-            latenessHistory: Array.isArray(parsed.latenessHistory) ? parsed.latenessHistory : []
-          };
-        } catch (err) {
-          console.error('Ошибка чтения localStorage:', err);
-          return structuredCloneSafe(defaultState);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch (e) {
+          return null;
         }
       }
 
-      function saveState() {
+      function readJsonObj(key) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const raw = localStorage.getItem(key);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadAllState() {
+        let sleepHistory = readJsonArray(KEY_SLEEP_RECORDS);
+        let latenessHistory = readJsonArray(KEY_LATENESS_RECORDS);
+        let activeSleep = readJsonObj(KEY_ACTIVE_SLEEP);
+        let autoDetectRaw = localStorage.getItem(KEY_AUTO_DETECT);
+
+        // Мягкая миграция из предыдущих версий, если новые раздельные ключи ещё пусты
+        if (sleepHistory === null && latenessHistory === null) {
+          for (let i = 0; i < LEGACY_KEYS.length; i++) {
+            const legacy = readJsonObj(LEGACY_KEYS[i]);
+            if (legacy) {
+              const src = legacy.data ? legacy.data : legacy;
+              if (Array.isArray(src.sleepHistory)) sleepHistory = src.sleepHistory;
+              if (Array.isArray(src.latenessHistory)) latenessHistory = src.latenessHistory;
+              if (src.isSleeping && typeof src.currentSleepStart === 'number') {
+                activeSleep = {
+                  isSleeping: true,
+                  start: src.currentSleepStart,
+                  awakenings: Array.isArray(src.currentAwakenings) ? src.currentAwakenings : []
+                };
+              }
+              if (typeof src.autoDetectScreen === 'boolean') {
+                autoDetectRaw = String(src.autoDetectScreen);
+              }
+              break;
+            }
+          }
+        }
+
+        const isSleeping = Boolean(activeSleep && activeSleep.isSleeping && typeof activeSleep.start === 'number');
+
+        return {
+          isSleeping: isSleeping,
+          currentSleepStart: isSleeping ? activeSleep.start : null,
+          currentAwakenings: isSleeping && Array.isArray(activeSleep.awakenings) ? activeSleep.awakenings : [],
+          autoDetectScreen: autoDetectRaw !== 'false',
+          sleepHistory: sleepHistory || [],
+          latenessHistory: latenessHistory || [],
+          headacheHistory: readJsonArray(KEY_HEADACHE) || [],
+          energyHistory: readJsonArray(KEY_ENERGY) || [],
+          citramonHistory: readJsonArray(KEY_CITRAMON) || [],
+          otherHistory: readJsonArray(KEY_OTHER_INTAKE) || []
+        };
+      }
+
+      function saveAllState() {
+        try {
+          localStorage.setItem(KEY_SLEEP_RECORDS, JSON.stringify(state.sleepHistory));
+          localStorage.setItem(KEY_LATENESS_RECORDS, JSON.stringify(state.latenessHistory));
+          localStorage.setItem(KEY_AUTO_DETECT, String(state.autoDetectScreen));
+
+          if (state.isSleeping && state.currentSleepStart) {
+            localStorage.setItem(
+              KEY_ACTIVE_SLEEP,
+              JSON.stringify({
+                isSleeping: true,
+                start: state.currentSleepStart,
+                awakenings: state.currentAwakenings
+              })
+            );
+          } else {
+            localStorage.removeItem(KEY_ACTIVE_SLEEP);
+          }
+
+          localStorage.setItem(KEY_HEADACHE, JSON.stringify(state.headacheHistory));
+          localStorage.setItem(KEY_ENERGY, JSON.stringify(state.energyHistory));
+          localStorage.setItem(KEY_CITRAMON, JSON.stringify(state.citramonHistory));
+          localStorage.setItem(KEY_OTHER_INTAKE, JSON.stringify(state.otherHistory));
         } catch (err) {
           console.error('Ошибка сохранения в localStorage:', err);
           showToast('Не удалось сохранить данные локально');
         }
-      }
-
-      function structuredCloneSafe(obj) {
-        return JSON.parse(JSON.stringify(obj));
       }
 
       function generateId() {
@@ -1200,6 +2035,16 @@
         });
       }
 
+      function formatDateKeyHuman(dateKey) {
+        const parts = dateKey.split('-');
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('ru-RU', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short'
+        });
+      }
+
       function formatDurationHM(ms) {
         const totalMin = Math.max(0, Math.round(ms / 60000));
         const h = Math.floor(totalMin / 60);
@@ -1222,15 +2067,6 @@
         return d.getTime();
       }
 
-      function getStartOfWeekMonday(ms) {
-        const d = new Date(ms);
-        d.setHours(0, 0, 0, 0);
-        const day = d.getDay(); // 0 (Вс) .. 6 (Сб)
-        const diff = (day + 6) % 7; // Сдвиг до понедельника
-        d.setDate(d.getDate() - diff);
-        return d.getTime();
-      }
-
       function getDateKey(ms) {
         const d = new Date(ms);
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -1245,17 +2081,33 @@
       }
 
       /* ==========================================
-         ТОСТЫ И МОДАЛЬНОЕ ОКНО
+         ТОСТЫ И МОДАЛЬНЫЕ ОКНА / ПОДМЕНЮ
          ========================================== */
-      let toastTimeout = null;
-      function showToast(message) {
+      function showToast(message, undoFn) {
         const el = document.getElementById('toast');
-        el.textContent = message;
+        const textEl = document.getElementById('toastText');
+        const undoBtn = document.getElementById('toastUndoBtn');
+
+        textEl.textContent = message;
+        currentToastUndo = typeof undoFn === 'function' ? undoFn : null;
+        undoBtn.style.display = currentToastUndo ? 'inline-block' : 'none';
+
         el.classList.add('show');
         clearTimeout(toastTimeout);
         toastTimeout = setTimeout(() => {
           el.classList.remove('show');
-        }, 2600);
+          currentToastUndo = null;
+        }, currentToastUndo ? 4500 : 2600);
+      }
+
+      function openSheet(sheetId) {
+        const el = document.getElementById(sheetId);
+        if (el) el.classList.add('open');
+      }
+
+      function closeSheet(sheetId) {
+        const el = document.getElementById(sheetId);
+        if (el) el.classList.remove('open');
       }
 
       function openConfirm(title, text, okLabel, onConfirm) {
@@ -1272,21 +2124,20 @@
       }
 
       /* ==========================================
-         ЛОГИКА ВКЛАДКИ 1: СОН
+         ЛОГИКА ВКЛАДКИ 1: СОН (БЕЗ ИЗМЕНЕНИЙ ЯДРА)
          ========================================== */
       function toggleSleep() {
         const now = Date.now();
         if (!state.isSleeping) {
-          // Уходим спать
           state.isSleeping = true;
           state.currentSleepStart = now;
           state.currentAwakenings = [];
-          lastAutoAwakeTs = now; // чтобы не сработало мгновенно
-          saveState();
+          lastAutoAwakeTs = now;
+          showWakeupStatePrompt = false;
+          saveAllState();
           renderAll();
           showToast('Спокойной ночи! Отбой в ' + formatTime(now));
         } else {
-          // Просыпаемся
           const start = state.currentSleepStart || now;
           const durationMs = Math.max(0, now - start);
           const record = {
@@ -1300,7 +2151,8 @@
           state.isSleeping = false;
           state.currentSleepStart = null;
           state.currentAwakenings = [];
-          saveState();
+          showWakeupStatePrompt = true;
+          saveAllState();
           renderAll();
           showToast('Доброе утро! Сон: ' + formatDurationHM(durationMs));
         }
@@ -1311,18 +2163,17 @@
         const now = Date.now();
         if (source === 'auto') {
           if (!state.autoDetectScreen) return;
-          // Защита от дребезга/дублей (15 сек) и первых 15 сек после нажатия «Ушёл спать»
           if (now - lastAutoAwakeTs < DEBOUNCE_MS) return;
           if (state.currentSleepStart && now - state.currentSleepStart < DEBOUNCE_MS) return;
           lastAutoAwakeTs = now;
         }
         state.currentAwakenings.push({ time: now, source: source });
-        saveState();
+        saveAllState();
         renderSleepTab();
         showToast(
           source === 'auto'
-            ? 'Зафиксировано включение экрана: ' + formatTime(now)
-            : 'Промежуточное пробуждение: ' + formatTime(now)
+            ? 'Промежуточно проснулся в ' + formatTime(now) + ' (экран)'
+            : 'Промежуточно проснулся в ' + formatTime(now)
         );
       }
 
@@ -1355,8 +2206,10 @@
         const statusPill = document.getElementById('headerStatusPill');
         const statusText = document.getElementById('headerStatusText');
         const autoToggle = document.getElementById('autoDetectToggle');
+        const postSleepCard = document.getElementById('postSleepMoodCard');
 
         autoToggle.checked = state.autoDetectScreen;
+        postSleepCard.style.display = (!state.isSleeping && showWakeupStatePrompt) ? 'block' : 'none';
 
         if (state.isSleeping && state.currentSleepStart) {
           btn.classList.add('is-sleeping');
@@ -1376,10 +2229,9 @@
           liveBox.classList.add('visible');
           startedAt.textContent = 'Отбой: ' + formatTime(state.currentSleepStart) + ' (' + formatDateShort(state.currentSleepStart) + ')';
           statusPill.classList.add('sleeping');
-          statusText.textContent = 'Сплю';
+          statusText.textContent = 'Сплю с ' + formatTime(state.currentSleepStart);
           startSleepTimerLoop();
 
-          // Текущие пробуждения
           const curBox = document.getElementById('currentAwakeningsBox');
           const curCount = document.getElementById('currentAwakeningsCount');
           const curList = document.getElementById('currentAwakeningsList');
@@ -1406,7 +2258,6 @@
           stopSleepTimerLoop();
         }
 
-        // История сна
         const listEl = document.getElementById('sleepHistoryList');
         const countEl = document.getElementById('sleepHistoryCount');
         countEl.textContent = String(state.sleepHistory.length);
@@ -1453,7 +2304,251 @@
       }
 
       /* ==========================================
-         ЛОГИКА ВКЛАДКИ 2: ОПОЗДАНИЯ
+         ЛОГИКА ВКЛАДКИ 2: СОСТОЯНИЕ (4 БОЛЬШИЕ КНОПКИ)
+         ========================================== */
+      function openHeadacheMenu() {
+        draftHeadacheScore = 3;
+        document.getElementById('headacheCommentInput').value = '';
+        updateHeadacheSheetUI();
+        openSheet('headacheSheet');
+      }
+
+      function updateHeadacheSheetUI() {
+        document.querySelectorAll('#headacheScaleGrid .scale-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.val) === draftHeadacheScore);
+        });
+      }
+
+      function saveHeadacheEntry() {
+        const note = document.getElementById('headacheCommentInput').value.trim();
+        const now = Date.now();
+        state.headacheHistory.unshift({
+          id: generateId(),
+          time: now,
+          score: draftHeadacheScore,
+          note: note
+        });
+        saveAllState();
+        closeSheet('headacheSheet');
+        renderAll();
+        showToast('Головная боль: ' + draftHeadacheScore + '/5 записана');
+      }
+
+      function openEnergyMenu() {
+        draftEnergyScore = 3;
+        document.getElementById('energyCommentInput').value = '';
+        updateEnergySheetUI();
+        openSheet('energySheet');
+      }
+
+      function updateEnergySheetUI() {
+        document.querySelectorAll('#energyScaleGrid .scale-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.val) === draftEnergyScore);
+        });
+        const spBtn = document.getElementById('energySpecial6Btn');
+        spBtn.classList.toggle('active', draftEnergyScore === 6);
+      }
+
+      function saveEnergyEntry() {
+        const note = document.getElementById('energyCommentInput').value.trim();
+        const now = Date.now();
+        const isSpecial = draftEnergyScore === 6;
+        state.energyHistory.unshift({
+          id: generateId(),
+          time: now,
+          score: draftEnergyScore,
+          isSpecial: isSpecial,
+          note: note
+        });
+        saveAllState();
+        closeSheet('energySheet');
+        renderAll();
+        showToast(isSpecial ? '⚡ Особый случай 6/5 записан!' : 'Силы: ' + draftEnergyScore + '/5 записаны');
+      }
+
+      function addCitramonPlusOne() {
+        const now = Date.now();
+        const newId = generateId();
+        state.citramonHistory.unshift({
+          id: newId,
+          time: now
+        });
+        saveAllState();
+        renderAll();
+        showToast('+1 Цитрамон записан (' + formatTime(now) + ')', () => {
+          state.citramonHistory = state.citramonHistory.filter((item) => item.id !== newId);
+          saveAllState();
+          renderAll();
+          showToast('Запись Цитрамона отменена');
+        });
+      }
+
+      function openOtherMenu() {
+        document.getElementById('otherNameInput').value = '';
+        document.getElementById('otherCommentInput').value = '';
+
+        // Собираем уникальные недавние названия из истории
+        const uniqueNames = [];
+        state.otherHistory.forEach((item) => {
+          const clean = (item.name || '').trim();
+          if (clean && !uniqueNames.some((u) => u.toLowerCase() === clean.toLowerCase())) {
+            uniqueNames.push(clean);
+          }
+        });
+
+        const wrap = document.getElementById('otherRecentWrap');
+        const chipsEl = document.getElementById('otherRecentChips');
+        if (uniqueNames.length > 0) {
+          wrap.style.display = 'block';
+          chipsEl.innerHTML = uniqueNames
+            .slice(0, 10)
+            .map((name) => '<button type="button" class="recent-chip-btn" data-pick-other="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>')
+            .join('');
+        } else {
+          wrap.style.display = 'none';
+        }
+
+        openSheet('otherSheet');
+      }
+
+      function saveOtherEntry() {
+        const nameInput = document.getElementById('otherNameInput');
+        const commentInput = document.getElementById('otherCommentInput');
+        const name = nameInput.value.trim();
+        if (!name) {
+          showToast('Введите название напитка или препарата');
+          nameInput.focus();
+          return;
+        }
+        const note = commentInput.value.trim();
+        const now = Date.now();
+        state.otherHistory.unshift({
+          id: generateId(),
+          time: now,
+          name: name,
+          note: note
+        });
+        saveAllState();
+        closeSheet('otherSheet');
+        renderAll();
+        showToast('+1 «' + name + '» записано');
+      }
+
+      function renderStateTab() {
+        const todayStart = getStartOfDay(Date.now());
+
+        // 1. Статус кнопки «Болит голова»
+        const todayHeadaches = state.headacheHistory.filter((h) => h.time >= todayStart);
+        const hStatusEl = document.getElementById('cardHeadacheStatus');
+        if (todayHeadaches.length > 0) {
+          hStatusEl.textContent = 'Сегодня: ' + todayHeadaches[0].score + '/5 (' + HEADACHE_LABELS[todayHeadaches[0].score] + ')';
+          hStatusEl.classList.add('has-val');
+        } else {
+          hStatusEl.textContent = 'Нет записей';
+          hStatusEl.classList.remove('has-val');
+        }
+
+        // 2. Статус кнопки «Силы»
+        const todayEnergies = state.energyHistory.filter((e) => e.time >= todayStart);
+        const eStatusEl = document.getElementById('cardEnergyStatus');
+        if (todayEnergies.length > 0) {
+          const latest = todayEnergies[0];
+          eStatusEl.textContent = latest.score === 6 ? '⚡ 6/5 (Особый случай)' : 'Сегодня: ' + latest.score + '/5';
+          eStatusEl.classList.add('has-val');
+        } else {
+          eStatusEl.textContent = 'Нет записей';
+          eStatusEl.classList.remove('has-val');
+        }
+
+        // 3. Статус кнопки «Цитрамон»
+        const todayCitramons = state.citramonHistory.filter((c) => c.time >= todayStart);
+        const cStatusEl = document.getElementById('cardCitramonStatus');
+        cStatusEl.textContent = 'Сегодня: ' + todayCitramons.length + ' шт.';
+        cStatusEl.classList.toggle('has-val', todayCitramons.length > 0);
+
+        // 4. Статус кнопки «Иное»
+        const todayOthers = state.otherHistory.filter((o) => o.time >= todayStart);
+        const oStatusEl = document.getElementById('cardOtherStatus');
+        oStatusEl.textContent = 'Сегодня: ' + todayOthers.length + ' шт.';
+        oStatusEl.classList.toggle('has-val', todayOthers.length > 0);
+
+        // Объединённая хронологическая лента сегодняшних записей
+        const feed = [];
+        todayHeadaches.forEach((h) => {
+          feed.push({
+            type: 'headache',
+            id: h.id,
+            time: h.time,
+            badgeClass: 'headache',
+            badgeText: 'Головная боль: ' + h.score + '/5 (' + (HEADACHE_LABELS[h.score] || '') + ')',
+            note: h.note || ''
+          });
+        });
+        todayEnergies.forEach((e) => {
+          const isSp = e.score === 6 || e.isSpecial;
+          feed.push({
+            type: 'energy',
+            id: e.id,
+            time: e.time,
+            badgeClass: isSp ? 'energy-special' : 'energy',
+            badgeText: isSp ? '⚡ Силы: 6/5 — Особый случай' : 'Силы: ' + e.score + '/5 (' + (ENERGY_LABELS[e.score] || '') + ')',
+            note: e.note || ''
+          });
+        });
+        todayCitramons.forEach((c) => {
+          feed.push({
+            type: 'citramon',
+            id: c.id,
+            time: c.time,
+            badgeClass: 'citramon',
+            badgeText: 'Цитрамон (+1 шт.)',
+            note: ''
+          });
+        });
+        todayOthers.forEach((o) => {
+          feed.push({
+            type: 'other',
+            id: o.id,
+            time: o.time,
+            badgeClass: 'other',
+            badgeText: escapeHtml(o.name) + ' (+1)',
+            note: o.note || ''
+          });
+        });
+
+        feed.sort((a, b) => b.time - a.time);
+
+        const listEl = document.getElementById('todayStateFeedList');
+        const countEl = document.getElementById('todayStateFeedCount');
+        countEl.textContent = String(feed.length);
+
+        if (feed.length === 0) {
+          listEl.innerHTML = '<div class="card empty-state">За сегодня записей состояния пока нет. Нажмите на любую из 4 кнопок выше.</div>';
+          return;
+        }
+
+        listEl.innerHTML = feed
+          .map((item) => {
+            return (
+              '<div class="history-item">' +
+                '<div class="history-top">' +
+                  '<div>' +
+                    '<div class="history-date">Сегодня в ' + formatTime(item.time) + '</div>' +
+                    '<div style="margin-top:4px;"><span class="feed-badge ' + item.badgeClass + '">' + item.badgeText + '</span></div>' +
+                    (item.note ? '<div style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px;">' + escapeHtml(item.note) + '</div>' : '') +
+                  '</div>' +
+                  '<button type="button" class="icon-delete-btn" data-del-state-type="' + item.type + '" data-del-state-id="' + item.id + '" aria-label="Удалить запись">' +
+                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      /* ==========================================
+         ЛОГИКА ВКЛАДКИ 3: ОПОЗДАНИЯ
          ========================================== */
       function recordLateness() {
         const input = document.getElementById('lateNoteInput');
@@ -1465,34 +2560,34 @@
           note: note
         });
         input.value = '';
-        saveState();
+        saveAllState();
         renderAll();
         showToast('Опоздание записано: ' + formatTime(now));
+      }
+
+      function computeDaysWithoutLateness() {
+        if (state.latenessHistory.length === 0) return '—';
+        const todayStart = getStartOfDay(Date.now());
+        const latestTs = Math.max.apply(null, state.latenessHistory.map((x) => x.time));
+        const diffDays = Math.floor((todayStart - getStartOfDay(latestTs)) / 86400000);
+        return String(Math.max(0, diffDays));
       }
 
       function renderLatenessTab() {
         const now = Date.now();
         const todayStart = getStartOfDay(now);
-        const weekStart = getStartOfWeekMonday(now);
+        const sevenDaysAgo = todayStart - 6 * 86400000;
 
         let todayCount = 0;
-        let weekCount = 0;
+        let sevenDaysCount = 0;
         state.latenessHistory.forEach((item) => {
           if (item.time >= todayStart) todayCount++;
-          if (item.time >= weekStart) weekCount++;
+          if (item.time >= sevenDaysAgo) sevenDaysCount++;
         });
 
-        // Дней без опозданий
-        let streakText = '—';
-        if (state.latenessHistory.length > 0) {
-          const latestTs = Math.max.apply(null, state.latenessHistory.map((x) => x.time));
-          const diffDays = Math.floor((todayStart - getStartOfDay(latestTs)) / 86400000);
-          streakText = String(Math.max(0, diffDays));
-        }
-
         document.getElementById('lateTodayCount').textContent = String(todayCount);
-        document.getElementById('lateWeekCount').textContent = String(weekCount);
-        document.getElementById('lateStreakDays').textContent = streakText;
+        document.getElementById('lateWeekCount').textContent = String(sevenDaysCount);
+        document.getElementById('lateStreakDays').textContent = computeDaysWithoutLateness();
 
         const listEl = document.getElementById('lateHistoryList');
         const countEl = document.getElementById('lateHistoryCount');
@@ -1525,7 +2620,7 @@
       }
 
       /* ==========================================
-         ЛОГИКА ВКЛАДКИ 3: СВОДКА И ГРАФИКИ (SVG)
+         ЛОГИКА ВКЛАДКИ 4: СВОДКА (СОН — СИЛЫ — БОЛЬ)
          ========================================== */
       function getPeriodCutoff(period) {
         const now = Date.now();
@@ -1534,6 +2629,85 @@
         if (period === 'week') return todayStart - 6 * 86400000;
         if (period === 'month') return todayStart - 29 * 86400000;
         return 0;
+      }
+
+      function buildDayBuckets(daysCount) {
+        const buckets = [];
+        const todayStart = getStartOfDay(Date.now());
+        for (let i = daysCount - 1; i >= 0; i--) {
+          const ts = todayStart - i * 86400000;
+          const d = new Date(ts);
+          buckets.push({
+            key: getDateKey(ts),
+            label: pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1)
+          });
+        }
+        return buckets;
+      }
+
+      function buildDailyMap(sleeps, headaches, energies, citramons, others, lates) {
+        const map = new Map();
+        function ensureDay(key) {
+          if (!map.has(key)) {
+            map.set(key, {
+              dateKey: key,
+              sleepHours: 0,
+              sleepCount: 0,
+              awakeningsCount: 0,
+              sleepRecords: [],
+              headacheScores: [],
+              headacheRecords: [],
+              energyRegularScores: [], // 1..5
+              energySpecialCount: 0,   // количество 6/5
+              energyRecords: [],
+              citramonCount: 0,
+              otherRecords: [],
+              lateRecords: []
+            });
+          }
+          return map.get(key);
+        }
+
+        sleeps.forEach((s) => {
+          const d = ensureDay(getDateKey(s.end));
+          d.sleepHours += (s.durationMs || 0) / 3600000;
+          d.sleepCount += 1;
+          d.awakeningsCount += Array.isArray(s.awakenings) ? s.awakenings.length : 0;
+          d.sleepRecords.push(s);
+        });
+
+        headaches.forEach((h) => {
+          const d = ensureDay(getDateKey(h.time));
+          if (typeof h.score === 'number') d.headacheScores.push(h.score);
+          d.headacheRecords.push(h);
+        });
+
+        energies.forEach((e) => {
+          const d = ensureDay(getDateKey(e.time));
+          if (e.score === 6 || e.isSpecial) {
+            d.energySpecialCount += 1;
+          } else if (typeof e.score === 'number') {
+            d.energyRegularScores.push(e.score);
+          }
+          d.energyRecords.push(e);
+        });
+
+        citramons.forEach((c) => {
+          const d = ensureDay(getDateKey(c.time));
+          d.citramonCount += 1;
+        });
+
+        others.forEach((o) => {
+          const d = ensureDay(getDateKey(o.time));
+          d.otherRecords.push(o);
+        });
+
+        lates.forEach((l) => {
+          const d = ensureDay(getDateKey(l.time));
+          d.lateRecords.push(l);
+        });
+
+        return map;
       }
 
       function renderSummaryTab() {
@@ -1547,116 +2721,448 @@
         document.getElementById('summaryPeriodLabel').textContent = periodNames[currentPeriod];
 
         const sleeps = state.sleepHistory.filter((s) => s.end >= cutoff);
+        const headaches = state.headacheHistory.filter((h) => h.time >= cutoff);
+        const energies = state.energyHistory.filter((e) => e.time >= cutoff);
+        const citramons = state.citramonHistory.filter((c) => c.time >= cutoff);
+        const others = state.otherHistory.filter((o) => o.time >= cutoff);
         const lates = state.latenessHistory.filter((l) => l.time >= cutoff);
 
-        // Метрики сна
+        // 1. Сон
         const totalNights = sleeps.length;
         const totalDurationMs = sleeps.reduce((sum, s) => sum + (s.durationMs || 0), 0);
         const totalAwake = sleeps.reduce((sum, s) => sum + (Array.isArray(s.awakenings) ? s.awakenings.length : 0), 0);
-
         document.getElementById('statAvgSleep').textContent = totalNights > 0 ? formatDurationHM(totalDurationMs / totalNights) : '—';
-        document.getElementById('statTotalNights').textContent = String(totalNights);
-        document.getElementById('statTotalAwake').textContent = String(totalAwake);
-        document.getElementById('statAvgAwake').textContent = totalNights > 0 ? (totalAwake / totalNights).toFixed(1) : '0';
+        document.getElementById('statSleepSub').textContent = 'Ночей: ' + totalNights + ' • Пробужд.: ' + (totalNights > 0 ? (totalAwake / totalNights).toFixed(1) : '0');
 
-        // График сна
-        renderSleepChart(sleeps);
+        // 2. Силы (обычные 1..5 считаются отдельно от особого случая 6/5)
+        const regularEnergies = energies.filter((e) => e.score !== 6 && !e.isSpecial);
+        const special6Count = energies.filter((e) => e.score === 6 || e.isSpecial).length;
+        const avgEnergyText = regularEnergies.length > 0
+          ? (regularEnergies.reduce((sum, e) => sum + e.score, 0) / regularEnergies.length).toFixed(1) + ' / 5'
+          : (special6Count > 0 ? '⚡ 6/5' : '—');
+        document.getElementById('statAvgEnergy').textContent = avgEnergyText;
+        document.getElementById('statEnergySpecialSub').textContent = 'Особых 6/5: ' + special6Count + ' раз';
 
-        // Статистика и график опозданий
+        // 3. Головная боль
+        const headacheDaysSet = new Set(headaches.map((h) => getDateKey(h.time)));
+        const avgHeadacheText = headaches.length > 0
+          ? (headaches.reduce((sum, h) => sum + h.score, 0) / headaches.length).toFixed(1) + ' / 5'
+          : '—';
+        document.getElementById('statAvgHeadache').textContent = avgHeadacheText;
+        document.getElementById('statHeadacheDaysSub').textContent = 'Дней с болью: ' + headacheDaysSet.size;
+
+        // 4. Цитрамон
+        const citramonDaysSet = new Set(citramons.map((c) => getDateKey(c.time)));
+        const avgCitramonPerDay = citramonDaysSet.size > 0 ? (citramons.length / citramonDaysSet.size).toFixed(1) : '0';
+        document.getElementById('statTotalCitramon').textContent = citramons.length + ' шт.';
+        document.getElementById('statCitramonSub').textContent = 'Дней: ' + citramonDaysSet.size + ' • Ср.: ' + avgCitramonPerDay + ' шт/д';
+
+        // 5. Иное + разбивка по названиям
+        const otherCountsMap = new Map();
+        others.forEach((o) => {
+          const key = (o.name || 'Без названия').trim();
+          otherCountsMap.set(key, (otherCountsMap.get(key) || 0) + 1);
+        });
+        document.getElementById('statTotalOther').textContent = others.length + ' шт.';
+        document.getElementById('statOtherSub').textContent = 'Наименований: ' + otherCountsMap.size;
+
+        const breakdownEl = document.getElementById('otherBreakdownList');
+        if (otherCountsMap.size > 0) {
+          const sortedOther = Array.from(otherCountsMap.entries()).sort((a, b) => b[1] - a[1]);
+          breakdownEl.innerHTML = sortedOther
+            .map(([name, cnt]) => '<span class="feed-badge other">' + escapeHtml(name) + ': ' + cnt + ' шт.</span>')
+            .join('');
+        } else {
+          breakdownEl.innerHTML = '';
+        }
+
+        // 6. Опоздания
+        document.getElementById('statTotalLate').textContent = String(lates.length);
+        document.getElementById('statLateStreakSub').textContent = 'Дней без опозданий: ' + computeDaysWithoutLateness();
+
+        const dailyMap = buildDailyMap(sleeps, headaches, energies, citramons, others, lates);
+
+        // Совмещённый график Сон — Силы — Боль
+        renderCombinedChart(dailyMap);
+
+        // Автоматическое сопоставление Сон ↔ Силы ↔ Боль ↔ Цитрамон
+        renderCorrelationBlock(dailyMap);
+
+        // Единая таблица/лента по дням
+        renderDailyComparisonTimeline(dailyMap);
+
+        // График опозданий
         document.getElementById('latePeriodTotal').textContent = lates.length + ' за период';
         renderLatenessChart(lates);
       }
 
-      function buildDayBuckets(daysCount) {
-        const buckets = [];
-        const todayStart = getStartOfDay(Date.now());
-        for (let i = daysCount - 1; i >= 0; i--) {
-          const ts = todayStart - i * 86400000;
-          const d = new Date(ts);
-          buckets.push({
-            key: getDateKey(ts),
-            label: pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1),
-            value: 0
-          });
-        }
-        return buckets;
-      }
-
-      function renderSleepChart(sleeps) {
-        const container = document.getElementById('sleepChartContainer');
-        let buckets = [];
+      function renderCombinedChart(dailyMap) {
+        const container = document.getElementById('combinedChartContainer');
+        let dayPoints = [];
 
         if (currentPeriod === 'day') {
-          buckets = buildDayBuckets(1);
+          dayPoints = buildDayBuckets(1);
         } else if (currentPeriod === 'week') {
-          buckets = buildDayBuckets(7);
+          dayPoints = buildDayBuckets(7);
         } else if (currentPeriod === 'month') {
-          buckets = buildDayBuckets(14); // последние 14 дней для читаемости на смартфоне
+          dayPoints = buildDayBuckets(14);
         } else {
-          // Всё время: берём до 14 последних уникальных дней с записями
-          const map = new Map();
-          sleeps
-            .slice()
-            .reverse()
-            .forEach((s) => {
-              const k = getDateKey(s.end);
-              map.set(k, (map.get(k) || 0) + s.durationMs / 3600000);
-            });
-          const entries = Array.from(map.entries()).slice(-14);
-          buckets = entries.map(([k, v]) => {
-            const parts = k.split('-');
-            return { key: k, label: parts[2] + '.' + parts[1], value: v };
+          const keys = Array.from(dailyMap.keys()).sort().slice(-14);
+          dayPoints = keys.map((k) => {
+            const p = k.split('-');
+            return { key: k, label: p[2] + '.' + p[1] };
           });
         }
 
-        if (currentPeriod !== 'all') {
-          const map = new Map(buckets.map((b) => [b.key, b]));
-          sleeps.forEach((s) => {
-            const b = map.get(getDateKey(s.end));
-            if (b) b.value += s.durationMs / 3600000;
-          });
-        }
-
-        if (buckets.length === 0) {
-          container.innerHTML = '<div class="empty-state" style="padding:18px 0;">Нет данных для графика</div>';
+        if (dayPoints.length === 0) {
+          container.innerHTML = '<div class="empty-state" style="padding:18px 0;">Нет данных за выбранный период</div>';
+          renderDayInspector(null, dailyMap);
           return;
         }
 
-        const width = Math.max(320, buckets.length * 42);
-        const height = 175;
-        const padTop = 22;
-        const padBottom = 26;
-        const padLeft = 10;
-        const padRight = 10;
-        const chartH = height - padTop - padBottom;
-        const maxHours = Math.max(10, Math.ceil(Math.max.apply(null, buckets.map((b) => b.value)) + 1));
+        if (!selectedInspectorDateKey || !dayPoints.some((p) => p.key === selectedInspectorDateKey)) {
+          const withData = dayPoints.slice().reverse().find((p) => dailyMap.has(p.key));
+          selectedInspectorDateKey = withData ? withData.key : dayPoints[dayPoints.length - 1].key;
+        }
 
+        const width = Math.max(330, dayPoints.length * 44);
+        const height = 205;
+        const padTop = 32;
+        const padBottom = 28;
+        const padLeft = 24;
+        const padRight = 24;
+        const chartH = height - padTop - padBottom;
+
+        const hoursList = dayPoints.map((p) => (dailyMap.get(p.key)?.sleepHours || 0));
+        const maxHours = Math.max(10, Math.ceil(Math.max.apply(null, hoursList) + 1));
         const targetY = padTop + chartH - (8 / maxHours) * chartH;
-        const colW = (width - padLeft - padRight) / buckets.length;
-        const barW = Math.min(24, Math.max(12, colW * 0.56));
+
+        const colW = (width - padLeft - padRight) / dayPoints.length;
+        const barW = Math.min(24, Math.max(12, colW * 0.54));
+
+        // Масштабирование шкалы 1..5 в chartH (уровень 5 = padTop + 8, уровень 1 = padTop + chartH - 8)
+        function scale1to5ToY(val) {
+          const clamped = Math.max(1, Math.min(5, val));
+          const norm = (clamped - 1) / 4; // 0..1
+          return padTop + chartH - (norm * (chartH - 16) + 8);
+        }
+
+        const level5Y = scale1to5ToY(5);
+        const special6Y = padTop - 6; // маркер 6/5 чуть выше линии 5/5
 
         let barsSvg = '';
-        buckets.forEach((b, idx) => {
-          const cx = padLeft + idx * colW + colW / 2;
-          const barH = Math.max(2, (b.value / maxHours) * chartH);
-          const y = padTop + chartH - barH;
-          const fill = b.value >= 7.5 ? '#818cf8' : b.value > 0 ? '#6366f1' : '#334155';
-          const valLabel = b.value > 0 ? b.value.toFixed(1) : '';
+        let energyCoords = [];
+        let energyDotsSvg = '';
+        let headacheCoords = [];
+        let headacheDotsSvg = '';
 
+        dayPoints.forEach((pt, idx) => {
+          const info = dailyMap.get(pt.key);
+          const sleepH = info ? info.sleepHours : 0;
+          const awakeCnt = info ? info.awakeningsCount : 0;
+
+          const cx = padLeft + idx * colW + colW / 2;
+          const isSelected = pt.key === selectedInspectorDateKey;
+
+          if (isSelected) {
+            barsSvg += '<rect x="' + (cx - colW / 2 + 2).toFixed(1) + '" y="' + (padTop - 16) + '" width="' + (colW - 4).toFixed(1) + '" height="' + (chartH + 20) + '" rx="8" fill="rgba(99, 102, 241, 0.14)"></rect>';
+          }
+
+          // Столбец сна
+          const barH = sleepH > 0 ? Math.max(4, (sleepH / maxHours) * chartH) : 3;
+          const y = padTop + chartH - barH;
+          const barFill = sleepH >= 7.5 ? '#818cf8' : sleepH > 0 ? '#6366f1' : '#232d42';
+
+          barsSvg += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="5" fill="' + barFill + '"></rect>';
+
+          if (sleepH > 0) {
+            barsSvg += '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="600">' + sleepH.toFixed(1) + 'ч</text>';
+          }
+          if (awakeCnt > 0) {
+            barsSvg += '<text x="' + cx.toFixed(1) + '" y="' + (padTop + chartH - 4).toFixed(1) + '" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="700">⚡' + awakeCnt + '</text>';
+          }
+
+          // Линия 1: Силы (шкала 1..5; если был 6/5 — особая звезда выше 5/5)
+          if (info && (info.energyRegularScores.length > 0 || info.energySpecialCount > 0)) {
+            const hasSpecial = info.energySpecialCount > 0;
+            const regularAvg = info.energyRegularScores.length > 0
+              ? info.energyRegularScores.reduce((a, b) => a + b, 0) / info.energyRegularScores.length
+              : 5;
+            const ey = scale1to5ToY(regularAvg);
+            energyCoords.push({ x: cx, y: ey });
+
+            energyDotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="#10b981" stroke="#0d1117" stroke-width="1.5"></circle>';
+
+            if (hasSpecial) {
+              // Звезда/маркер особого случая 6/5 чуть выше уровня 5/5
+              energyDotsSvg +=
+                '<line x1="' + cx.toFixed(1) + '" y1="' + ey.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (special6Y + 4).toFixed(1) + '" stroke="#facc15" stroke-width="1.2" stroke-dasharray="2 2"></line>' +
+                '<text x="' + cx.toFixed(1) + '" y="' + special6Y.toFixed(1) + '" text-anchor="middle" fill="#facc15" font-size="11" font-weight="800">★</text>';
+            }
+          }
+
+          // Линия 2: Головная боль (шкала 1..5)
+          if (info && info.headacheScores.length > 0) {
+            const hAvg = info.headacheScores.reduce((a, b) => a + b, 0) / info.headacheScores.length;
+            const hy = scale1to5ToY(hAvg);
+            headacheCoords.push({ x: cx, y: hy });
+            headacheDotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="4.5" fill="#f43f5e" stroke="#0d1117" stroke-width="1.5"></circle>';
+          }
+
+          // Дата и прозрачная кликабельная зона
           barsSvg +=
-            '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="5" fill="' + fill + '"></rect>' +
-            (valLabel
-              ? '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">' + valLabel + '</text>'
-              : '') +
-            '<text x="' + cx.toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle" fill="#94a3b8" font-size="10">' + b.label + '</text>';
+            '<text x="' + cx.toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle" fill="' + (isSelected ? '#ffffff' : '#94a3b8') + '" font-size="10" font-weight="' + (isSelected ? '700' : '400') + '">' + pt.label + '</text>' +
+            '<rect data-inspect-day="' + pt.key + '" x="' + (cx - colW / 2).toFixed(1) + '" y="0" width="' + colW.toFixed(1) + '" height="' + height + '" fill="transparent" style="cursor:pointer;"></rect>';
         });
 
+        let energyLineSvg = '';
+        if (energyCoords.length >= 2) {
+          const pts = energyCoords.map((c) => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+          energyLineSvg = '<polyline fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '" opacity="0.9"></polyline>';
+        }
+
+        let headacheLineSvg = '';
+        if (headacheCoords.length >= 2) {
+          const pts = headacheCoords.map((c) => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+          headacheLineSvg = '<polyline fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '" opacity="0.9"></polyline>';
+        }
+
+        const axesSvg =
+          '<text x="2" y="' + (padTop + 4) + '" fill="#64748b" font-size="9">' + maxHours + 'ч</text>' +
+          '<text x="' + (width - 2) + '" y="' + (level5Y + 3).toFixed(1) + '" text-anchor="end" fill="#94a3b8" font-size="9">5/5</text>' +
+          '<text x="' + (width - 2) + '" y="' + (padTop + chartH) + '" text-anchor="end" fill="#64748b" font-size="9">1/5</text>';
+
         container.innerHTML =
-          '<svg class="chart-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
-            '<line x1="' + padLeft + '" y1="' + targetY.toFixed(1) + '" x2="' + (width - padRight) + '" y2="' + targetY.toFixed(1) + '" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7"></line>' +
-            '<text x="' + (width - padRight - 2) + '" y="' + (targetY - 4).toFixed(1) + '" text-anchor="end" fill="#34d399" font-size="9">8 ч</text>' +
+          '<svg class="chart-svg" style="min-height:205px;" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
+            '<line x1="' + padLeft + '" y1="' + targetY.toFixed(1) + '" x2="' + (width - padRight) + '" y2="' + targetY.toFixed(1) + '" stroke="#34d399" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"></line>' +
+            axesSvg +
             barsSvg +
+            energyLineSvg +
+            headacheLineSvg +
+            energyDotsSvg +
+            headacheDotsSvg +
           '</svg>';
+
+        renderDayInspector(selectedInspectorDateKey, dailyMap);
+      }
+
+      function renderDayInspector(dateKey, dailyMap) {
+        const titleEl = document.getElementById('inspectorDateTitle');
+        const contentEl = document.getElementById('inspectorContent');
+        if (!dateKey) {
+          titleEl.textContent = 'Нет выбранного дня';
+          contentEl.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted);">Добавьте записи сна или состояния.</div>';
+          return;
+        }
+
+        titleEl.textContent = formatDateKeyHuman(dateKey);
+        const info = dailyMap.get(dateKey);
+        if (!info) {
+          contentEl.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted);">В этот день записей не было.</div>';
+          return;
+        }
+
+        const sleepText = info.sleepCount > 0
+          ? formatDurationHM(info.sleepHours * 3600000) + ' (пробуждений: ' + info.awakeningsCount + ')'
+          : 'Не записан';
+
+        let energyText = 'Не отмечено';
+        if (info.energyRecords.length > 0) {
+          const parts = [];
+          if (info.energyRegularScores.length > 0) {
+            const avg = (info.energyRegularScores.reduce((a, b) => a + b, 0) / info.energyRegularScores.length).toFixed(1);
+            parts.push(avg + '/5');
+          }
+          if (info.energySpecialCount > 0) {
+            parts.push('★ 6/5 (' + info.energySpecialCount + 'x)');
+          }
+          const eNotes = info.energyRecords.map((r) => r.note).filter(Boolean);
+          energyText = parts.join(' + ') + (eNotes.length ? ' — ' + eNotes.join('; ') : '');
+        }
+
+        let headacheText = 'Нет';
+        if (info.headacheRecords.length > 0) {
+          const avgH = (info.headacheScores.reduce((a, b) => a + b, 0) / info.headacheScores.length).toFixed(1);
+          const hNotes = info.headacheRecords.map((r) => r.note).filter(Boolean);
+          headacheText = avgH + '/5' + (hNotes.length ? ' — ' + hNotes.join('; ') : '');
+        }
+
+        const citramonText = info.citramonCount > 0 ? info.citramonCount + ' шт.' : '0 шт.';
+
+        let otherText = 'Нет';
+        if (info.otherRecords.length > 0) {
+          otherText = info.otherRecords.map((o) => o.name + (o.note ? ' (' + o.note + ')' : '')).join(', ');
+        }
+
+        const lateText = info.lateRecords.length > 0
+          ? 'Да (' + info.lateRecords.length + ' раз, ' + info.lateRecords.map((l) => formatTime(l.time)).join(', ') + ')'
+          : 'Нет';
+
+        contentEl.innerHTML =
+          '<div class="day-inspector-row"><span class="day-inspector-lbl">Сон:</span><span class="day-inspector-val">' + escapeHtml(sleepText) + '</span></div>' +
+          '<div class="day-inspector-row"><span class="day-inspector-lbl">Силы:</span><span class="day-inspector-val">' + escapeHtml(energyText) + '</span></div>' +
+          '<div class="day-inspector-row"><span class="day-inspector-lbl">Головная боль:</span><span class="day-inspector-val">' + escapeHtml(headacheText) + '</span></div>' +
+          '<div class="day-inspector-row"><span class="day-inspector-lbl">Цитрамон:</span><span class="day-inspector-val">' + escapeHtml(citramonText) + '</span></div>' +
+          '<div class="day-inspector-row"><span class="day-inspector-lbl">Иное:</span><span class="day-inspector-val">' + escapeHtml(otherText) + '</span></div>' +
+          '<div class="day-inspector-row"><span class="day-inspector-lbl">Опоздания:</span><span class="day-inspector-val">' + escapeHtml(lateText) + '</span></div>';
+      }
+
+      function renderCorrelationBlock(dailyMap) {
+        const listEl = document.getElementById('correlationList');
+        const insightEl = document.getElementById('correlationInsight');
+
+        const groups = [
+          { label: 'Дни без головной боли', badge: 'headache', hours: [], citramonSum: 0 },
+          { label: 'Дни с головной болью', badge: 'headache', hours: [], citramonSum: 0 },
+          { label: 'Низкие силы (1–2/5)', badge: 'energy', hours: [], citramonSum: 0 },
+          { label: 'Хорошие силы (4–5/5)', badge: 'energy', hours: [], citramonSum: 0 },
+          { label: 'Особый случай (⚡ 6/5)', badge: 'energy-special', hours: [], citramonSum: 0 }
+        ];
+
+        dailyMap.forEach((day) => {
+          if (day.sleepCount === 0) return;
+
+          if (day.headacheRecords.length > 0) {
+            groups[1].hours.push(day.sleepHours);
+            groups[1].citramonSum += day.citramonCount;
+          } else if (day.energyRecords.length > 0 || day.citramonCount > 0 || day.otherRecords.length > 0) {
+            groups[0].hours.push(day.sleepHours);
+            groups[0].citramonSum += day.citramonCount;
+          }
+
+          if (day.energySpecialCount > 0) {
+            groups[4].hours.push(day.sleepHours);
+            groups[4].citramonSum += day.citramonCount;
+          }
+          if (day.energyRegularScores.length > 0) {
+            const avgE = day.energyRegularScores.reduce((a, b) => a + b, 0) / day.energyRegularScores.length;
+            if (avgE <= 2.4) {
+              groups[2].hours.push(day.sleepHours);
+              groups[2].citramonSum += day.citramonCount;
+            } else if (avgE >= 3.6) {
+              groups[3].hours.push(day.sleepHours);
+              groups[3].citramonSum += day.citramonCount;
+            }
+          }
+        });
+
+        const activeGroups = groups.filter((g) => g.hours.length > 0);
+        if (activeGroups.length === 0) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:14px 6px;">Отмечайте сон, силы и головную боль в одни и те же дни, чтобы увидеть зависимость между ними.</div>';
+          insightEl.style.display = 'none';
+          return;
+        }
+
+        listEl.innerHTML = activeGroups
+          .map((g) => {
+            const avgH = g.hours.reduce((a, b) => a + b, 0) / g.hours.length;
+            const pct = Math.min(100, Math.round((avgH / 10) * 100));
+            const barColor = g.badge === 'headache' ? '#f43f5e' : g.badge === 'energy-special' ? '#facc15' : '#10b981';
+            const citrAvg = (g.citramonSum / g.hours.length).toFixed(1);
+
+            return (
+              '<div class="corr-row">' +
+                '<div class="corr-top">' +
+                  '<span class="feed-badge ' + g.badge + '">' + g.label + '</span>' +
+                  '<span class="corr-stats">Ср. сон: <b>' + avgH.toFixed(1) + ' ч</b> • Цитрамон: ' + citrAvg + ' шт/д • Дней: ' + g.hours.length + '</span>' +
+                '</div>' +
+                '<div class="corr-bar-bg"><div class="corr-bar-fill" style="width:' + pct + '%; background:' + barColor + ';"></div></div>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        // Автоматический текстовый вывод
+        const insights = [];
+        if (groups[0].hours.length > 0 && groups[1].hours.length > 0) {
+          const noPainH = (groups[0].hours.reduce((a, b) => a + b, 0) / groups[0].hours.length).toFixed(1);
+          const painH = (groups[1].hours.reduce((a, b) => a + b, 0) / groups[1].hours.length).toFixed(1);
+          insights.push('Без головной боли вы спите в среднем <b>' + noPainH + ' ч</b>, а в дни с болью — <b>' + painH + ' ч</b>.');
+        }
+        if (groups[3].hours.length > 0 && groups[2].hours.length > 0) {
+          const highEH = (groups[3].hours.reduce((a, b) => a + b, 0) / groups[3].hours.length).toFixed(1);
+          const lowEH = (groups[2].hours.reduce((a, b) => a + b, 0) / groups[2].hours.length).toFixed(1);
+          insights.push('При хороших силах (4–5) сон составляет <b>' + highEH + ' ч</b> против <b>' + lowEH + ' ч</b> при упадке сил.');
+        }
+        if (groups[4].hours.length > 0) {
+          const spH = (groups[4].hours.reduce((a, b) => a + b, 0) / groups[4].hours.length).toFixed(1);
+          insights.push('Особый прилив сил (⚡ 6/5) фиксировался после среднего сна <b>' + spH + ' ч</b>.');
+        }
+
+        if (insights.length > 0) {
+          insightEl.style.display = 'block';
+          insightEl.innerHTML = '<strong>Аналитика:</strong> ' + insights.join(' ');
+        } else {
+          insightEl.style.display = 'none';
+        }
+      }
+
+      function renderDailyComparisonTimeline(dailyMap) {
+        const listEl = document.getElementById('dailyComparisonList');
+        const countEl = document.getElementById('timelineDaysCount');
+        const sortedDays = Array.from(dailyMap.values()).sort((a, b) => (a.dateKey < b.dateKey ? 1 : -1));
+        countEl.textContent = sortedDays.length + ' дн.';
+
+        if (sortedDays.length === 0) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:14px 6px;">За выбранный период нет записей для сопоставления.</div>';
+          return;
+        }
+
+        listEl.innerHTML = sortedDays
+          .slice(0, 25)
+          .map((day) => {
+            const sleepStr = day.sleepCount > 0 ? formatDurationHM(day.sleepHours * 3600000) : '—';
+
+            let energyStr = '—';
+            if (day.energyRecords.length > 0) {
+              const p = [];
+              if (day.energyRegularScores.length > 0) {
+                p.push((day.energyRegularScores.reduce((a, b) => a + b, 0) / day.energyRegularScores.length).toFixed(1) + '/5');
+              }
+              if (day.energySpecialCount > 0) p.push('⚡6/5');
+              energyStr = p.join(' ');
+            }
+
+            const headacheStr = day.headacheScores.length > 0
+              ? (day.headacheScores.reduce((a, b) => a + b, 0) / day.headacheScores.length).toFixed(1) + '/5'
+              : '—';
+
+            const citramonStr = day.citramonCount > 0 ? day.citramonCount + ' шт.' : '0';
+            const otherStr = day.otherRecords.length > 0 ? day.otherRecords.map((o) => o.name).join(', ') : '—';
+            const lateStr = day.lateRecords.length > 0 ? day.lateRecords.length + ' раз' : 'Нет';
+
+            return (
+              '<div class="timeline-day-card">' +
+                '<div class="timeline-date">' +
+                  '<span>' + formatDateKeyHuman(day.dateKey) + '</span>' +
+                  '<span style="font-size:0.74rem; color:' + (day.lateRecords.length > 0 ? 'var(--late-accent)' : 'var(--text-muted)') + ';">Опоздания: ' + lateStr + '</span>' +
+                '</div>' +
+                '<div class="timeline-cols-3">' +
+                  '<div class="timeline-cell">' +
+                    '<div class="timeline-cell-title">Сон</div>' +
+                    '<div style="font-weight:700; color:var(--sleep-accent-light);">' + escapeHtml(sleepStr) + '</div>' +
+                  '</div>' +
+                  '<div class="timeline-cell">' +
+                    '<div class="timeline-cell-title">Силы</div>' +
+                    '<div style="font-weight:700; color:#6ee7b7;">' + escapeHtml(energyStr) + '</div>' +
+                  '</div>' +
+                  '<div class="timeline-cell">' +
+                    '<div class="timeline-cell-title">Боль</div>' +
+                    '<div style="font-weight:700; color:#fda4af;">' + escapeHtml(headacheStr) + '</div>' +
+                  '</div>' +
+                  '<div class="timeline-cell">' +
+                    '<div class="timeline-cell-title">Цитрамон</div>' +
+                    '<div style="font-weight:700; color:#fcd34d;">' + escapeHtml(citramonStr) + '</div>' +
+                  '</div>' +
+                  '<div class="timeline-cell" style="grid-column: span 2;">' +
+                    '<div class="timeline-cell-title">Иное</div>' +
+                    '<div style="font-weight:600; color:#c7d2fe; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(otherStr) + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
       }
 
       function renderLatenessChart(lates) {
@@ -1664,11 +3170,11 @@
         let buckets = [];
 
         if (currentPeriod === 'day') {
-          buckets = buildDayBuckets(1);
+          buckets = buildDayBuckets(1).map((b) => ({ ...b, value: 0 }));
         } else if (currentPeriod === 'week') {
-          buckets = buildDayBuckets(7);
+          buckets = buildDayBuckets(7).map((b) => ({ ...b, value: 0 }));
         } else if (currentPeriod === 'month') {
-          buckets = buildDayBuckets(14);
+          buckets = buildDayBuckets(14).map((b) => ({ ...b, value: 0 }));
         } else {
           const map = new Map();
           lates
@@ -1715,7 +3221,7 @@
           const cx = padLeft + idx * colW + colW / 2;
           const barH = b.value > 0 ? Math.max(6, (b.value / maxVal) * chartH) : 3;
           const y = padTop + chartH - barH;
-          const fill = b.value > 0 ? '#f59e0b' : '#334155';
+          const fill = b.value > 0 ? '#f59e0b' : '#232d42';
 
           barsSvg +=
             '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="5" fill="' + fill + '"></rect>' +
@@ -1726,13 +3232,13 @@
         });
 
         container.innerHTML =
-          '<svg class="chart-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
+          '<svg class="chart-svg" style="min-height:145px;" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
             barsSvg +
           '</svg>';
       }
 
       /* ==========================================
-         ЭКСПОРТ И ИМПОРТ ДАННЫХ
+         ЭКСПОРТ И ИМПОРТ ДАННЫХ (JSON И CSV)
          ========================================== */
       function downloadFile(content, filename, mimeType) {
         const blob = new Blob([content], { type: mimeType });
@@ -1748,13 +3254,22 @@
 
       function exportJson() {
         const payload = {
-          app: 'Трекер сна и опозданий',
+          app: 'Трекер сна, состояния и опозданий',
+          version: 3,
           exportedAt: new Date().toISOString(),
-          data: state
+          data: {
+            sleepHistory: state.sleepHistory,
+            latenessHistory: state.latenessHistory,
+            headacheHistory: state.headacheHistory,
+            energyHistory: state.energyHistory,
+            citramonHistory: state.citramonHistory,
+            otherHistory: state.otherHistory,
+            autoDetectScreen: state.autoDetectScreen
+          }
         };
         const dateTag = getDateKey(Date.now());
-        downloadFile(JSON.stringify(payload, null, 2), 'sleep-lateness-backup-' + dateTag + '.json', 'application/json');
-        showToast('Бэкап JSON скачан');
+        downloadFile(JSON.stringify(payload, null, 2), 'sleep-state-lateness-' + dateTag + '.json', 'application/json');
+        showToast('JSON-бэкап скачан');
       }
 
       function csvEscape(val) {
@@ -1763,62 +3278,71 @@
       }
 
       function exportCsv() {
+        const dailyMap = buildDailyMap(
+          state.sleepHistory,
+          state.headacheHistory,
+          state.energyHistory,
+          state.citramonHistory,
+          state.otherHistory,
+          state.latenessHistory
+        );
+        const sortedDays = Array.from(dailyMap.values()).sort((a, b) => (a.dateKey < b.dateKey ? 1 : -1));
+
         const rows = [
-          ['Тип', 'Дата', 'Начало / Время', 'Конец', 'Длительность (мин)', 'Пробуждения', 'Комментарий']
+          ['СВОДНАЯ ТАБЛИЦА ПО ДНЯМ'],
+          ['Дата', 'Сон (ч)', 'Пробуждений', 'Силы (ср. 1-5)', 'Силы 6/5 (особый случай)', 'Головная боль (ср. 1-5)', 'Цитрамон (шт.)', 'Иное', 'Опоздания']
         ];
 
-        state.sleepHistory.forEach((s) => {
-          const awakeStr = (s.awakenings || []).map((a) => formatTime(a.time)).join(', ');
-          rows.push([
-            'Сон',
-            getDateKey(s.end),
-            formatTime(s.start),
-            formatTime(s.end),
-            Math.round((s.durationMs || 0) / 60000),
-            awakeStr,
-            ''
-          ]);
-        });
+        sortedDays.forEach((d) => {
+          const avgE = d.energyRegularScores.length > 0
+            ? (d.energyRegularScores.reduce((a, b) => a + b, 0) / d.energyRegularScores.length).toFixed(1).replace('.', ',')
+            : '';
+          const avgH = d.headacheScores.length > 0
+            ? (d.headacheScores.reduce((a, b) => a + b, 0) / d.headacheScores.length).toFixed(1).replace('.', ',')
+            : '';
+          const otherStr = d.otherRecords.map((o) => o.name + (o.note ? ' (' + o.note + ')' : '')).join(', ');
 
-        state.latenessHistory.forEach((l) => {
           rows.push([
-            'Опоздание',
-            getDateKey(l.time),
-            formatTime(l.time),
-            '',
-            '',
-            '',
-            l.note || ''
+            d.dateKey,
+            d.sleepHours > 0 ? d.sleepHours.toFixed(2).replace('.', ',') : '0',
+            d.awakeningsCount,
+            avgE,
+            d.energySpecialCount > 0 ? d.energySpecialCount + ' раз' : '0',
+            avgH,
+            d.citramonCount,
+            otherStr,
+            d.lateRecords.length
           ]);
         });
 
         const csvContent = '\uFEFF' + rows.map((r) => r.map(csvEscape).join(';')).join('\r\n');
         const dateTag = getDateKey(Date.now());
-        downloadFile(csvContent, 'sleep-lateness-table-' + dateTag + '.csv', 'text/csv;charset=utf-8;');
-        showToast('Таблица CSV скачана');
+        downloadFile(csvContent, 'sleep-state-lateness-' + dateTag + '.csv', 'text/csv;charset=utf-8;');
+        showToast('CSV-таблица скачана');
       }
 
       function handleImportJsonFile(file) {
         if (!file) return;
-        const reader = new FileReader();
+        const reader = FileReader ? new FileReader() : null;
+        if (!reader) return;
         reader.onload = function (e) {
           try {
             const parsed = JSON.parse(e.target.result);
-            const imported = parsed.data ? parsed.data : parsed;
-            if (!Array.isArray(imported.sleepHistory) || !Array.isArray(imported.latenessHistory)) {
+            const src = parsed && parsed.data ? parsed.data : parsed;
+            if (!src || typeof src !== 'object') {
               throw new Error('Неверный формат файла');
             }
-            state = {
-              isSleeping: Boolean(imported.isSleeping),
-              currentSleepStart: typeof imported.currentSleepStart === 'number' ? imported.currentSleepStart : null,
-              currentAwakenings: Array.isArray(imported.currentAwakenings) ? imported.currentAwakenings : [],
-              autoDetectScreen: imported.autoDetectScreen !== false,
-              sleepHistory: imported.sleepHistory,
-              latenessHistory: imported.latenessHistory
-            };
-            saveState();
+            if (Array.isArray(src.sleepHistory)) state.sleepHistory = src.sleepHistory;
+            if (Array.isArray(src.latenessHistory)) state.latenessHistory = src.latenessHistory;
+            if (Array.isArray(src.headacheHistory)) state.headacheHistory = src.headacheHistory;
+            if (Array.isArray(src.energyHistory)) state.energyHistory = src.energyHistory;
+            if (Array.isArray(src.citramonHistory)) state.citramonHistory = src.citramonHistory;
+            if (Array.isArray(src.otherHistory)) state.otherHistory = src.otherHistory;
+            if (typeof src.autoDetectScreen === 'boolean') state.autoDetectScreen = src.autoDetectScreen;
+
+            saveAllState();
             renderAll();
-            showToast('Бэкап успешно загружен');
+            showToast('Данные из JSON восстановлены');
           } catch (err) {
             console.error(err);
             showToast('Ошибка: некорректный JSON-файл');
@@ -1828,7 +3352,7 @@
       }
 
       /* ==========================================
-         ОБЩИЙ РЕНДЕР И СОБЫТИЯ
+         ОБЩИЙ РЕНДЕР И ОБРАБОТЧИКИ СОБЫТИЙ
          ========================================== */
       function renderHeaderDate() {
         document.getElementById('headerDate').textContent = new Date().toLocaleDateString('ru-RU', {
@@ -1841,6 +3365,7 @@
       function renderAll() {
         renderHeaderDate();
         renderSleepTab();
+        renderStateTab();
         renderLatenessTab();
         renderSummaryTab();
       }
@@ -1856,21 +3381,32 @@
       }
 
       function initEvents() {
-        // Навигация
+        // Нижняя навигация
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Сон
+        // Вкладка 1: Сон
         document.getElementById('sleepToggleBtn').addEventListener('click', toggleSleep);
         document.getElementById('manualAwakeBtn').addEventListener('click', () => recordIntermediateAwakening('manual'));
         document.getElementById('autoDetectToggle').addEventListener('change', (e) => {
           state.autoDetectScreen = e.target.checked;
-          saveState();
+          saveAllState();
           showToast(state.autoDetectScreen ? 'Отслеживание экрана включено' : 'Отслеживание экрана выключено');
         });
 
-        // Авто-детектор возврата на экран/вкладку
+        // Быстрый переход во вкладку «Состояние» после пробуждения
+        document.getElementById('closePostSleepCard').addEventListener('click', () => {
+          showWakeupStatePrompt = false;
+          renderSleepTab();
+        });
+        document.getElementById('goToStateTabBtn').addEventListener('click', () => {
+          showWakeupStatePrompt = false;
+          renderSleepTab();
+          switchTab('mood');
+        });
+
+        // Авто-детектор включения экрана во время сна
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
             recordIntermediateAwakening('auto');
@@ -1880,7 +3416,7 @@
           recordIntermediateAwakening('auto');
         });
 
-        // Делегирование кликов в истории сна (раскрытие пробуждений и удаление)
+        // Удаление / раскрытие в истории сна
         document.getElementById('sleepHistoryList').addEventListener('click', (e) => {
           const toggleBtn = e.target.closest('[data-toggle-awake]');
           if (toggleBtn) {
@@ -1894,39 +3430,121 @@
             const id = delBtn.getAttribute('data-delete-sleep');
             openConfirm('Удалить запись сна?', 'Запись будет удалена из истории без возможности восстановления.', 'Удалить', () => {
               state.sleepHistory = state.sleepHistory.filter((item) => item.id !== id);
-              saveState();
+              saveAllState();
               renderAll();
               showToast('Запись сна удалена');
             });
           }
         });
 
-        // Опоздания
+        // Вкладка 2: 4 большие кнопки состояния
+        document.getElementById('openHeadacheSheetBtn').addEventListener('click', openHeadacheMenu);
+        document.getElementById('openEnergySheetBtn').addEventListener('click', openEnergyMenu);
+        document.getElementById('quickCitramonBtn').addEventListener('click', addCitramonPlusOne);
+        document.getElementById('openOtherSheetBtn').addEventListener('click', openOtherMenu);
+
+        // Закрытие выезжающих подменю по крестику или фону
+        document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
+          btn.addEventListener('click', () => closeSheet(btn.getAttribute('data-close-sheet')));
+        });
+        document.querySelectorAll('.sheet-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+
+        // Подменю 1: Болит голова
+        document.getElementById('headacheScaleGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.scale-btn');
+          if (!btn) return;
+          draftHeadacheScore = Number(btn.dataset.val);
+          updateHeadacheSheetUI();
+        });
+        document.getElementById('saveHeadacheBtn').addEventListener('click', saveHeadacheEntry);
+
+        // Подменю 2: Силы (1–5 + особый случай 6/5)
+        document.getElementById('energyScaleGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.scale-btn');
+          if (!btn) return;
+          draftEnergyScore = Number(btn.dataset.val);
+          updateEnergySheetUI();
+        });
+        document.getElementById('energySpecial6Btn').addEventListener('click', () => {
+          draftEnergyScore = draftEnergyScore === 6 ? 5 : 6;
+          updateEnergySheetUI();
+        });
+        document.getElementById('saveEnergyBtn').addEventListener('click', saveEnergyEntry);
+
+        // Подменю 4: Иное
+        document.getElementById('otherRecentChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-pick-other]');
+          if (!chip) return;
+          document.getElementById('otherNameInput').value = chip.getAttribute('data-pick-other');
+        });
+        document.getElementById('otherNameInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') saveOtherEntry();
+        });
+        document.getElementById('saveOtherBtn').addEventListener('click', saveOtherEntry);
+
+        // Удаление из сегодняшней ленты состояния
+        document.getElementById('todayStateFeedList').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-state-id]');
+          if (!delBtn) return;
+          const type = delBtn.getAttribute('data-del-state-type');
+          const id = delBtn.getAttribute('data-del-state-id');
+          openConfirm('Удалить запись?', 'Эта запись будет удалена.', 'Удалить', () => {
+            if (type === 'headache') state.headacheHistory = state.headacheHistory.filter((x) => x.id !== id);
+            if (type === 'energy') state.energyHistory = state.energyHistory.filter((x) => x.id !== id);
+            if (type === 'citramon') state.citramonHistory = state.citramonHistory.filter((x) => x.id !== id);
+            if (type === 'other') state.otherHistory = state.otherHistory.filter((x) => x.id !== id);
+            saveAllState();
+            renderAll();
+            showToast('Запись удалена');
+          });
+        });
+
+        // Кнопка «Отменить» в тосте (для +1 Цитрамон)
+        document.getElementById('toastUndoBtn').addEventListener('click', () => {
+          if (typeof currentToastUndo === 'function') {
+            const fn = currentToastUndo;
+            currentToastUndo = null;
+            document.getElementById('toast').classList.remove('show');
+            fn();
+          }
+        });
+
+        // Вкладка 3: Опоздания
         document.getElementById('recordLateBtn').addEventListener('click', recordLateness);
         document.getElementById('lateNoteInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') recordLateness();
         });
-
         document.getElementById('lateHistoryList').addEventListener('click', (e) => {
           const delBtn = e.target.closest('[data-delete-late]');
           if (delBtn) {
             const id = delBtn.getAttribute('data-delete-late');
             openConfirm('Удалить опоздание?', 'Эта запись будет удалена из истории.', 'Удалить', () => {
               state.latenessHistory = state.latenessHistory.filter((item) => item.id !== id);
-              saveState();
+              saveAllState();
               renderAll();
               showToast('Запись удалена');
             });
           }
         });
 
-        // Переключатель периода в сводке
+        // Вкладка 4: Сводка
         document.getElementById('periodSwitcher').addEventListener('click', (e) => {
           const btn = e.target.closest('.period-btn');
           if (!btn) return;
           currentPeriod = btn.dataset.period;
           document.querySelectorAll('.period-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
+          renderSummaryTab();
+        });
+
+        document.getElementById('combinedChartContainer').addEventListener('click', (e) => {
+          const target = e.target.closest('[data-inspect-day]');
+          if (!target) return;
+          selectedInspectorDateKey = target.getAttribute('data-inspect-day');
           renderSummaryTab();
         });
 
@@ -1945,11 +3563,21 @@
         document.getElementById('clearAllBtn').addEventListener('click', () => {
           openConfirm(
             'Очистить все данные?',
-            'Вся история сна, пробуждений и опозданий будет удалена. Рекомендуем сначала скачать JSON-бэкап.',
+            'Вся история сна, головной боли, сил, приёмов и опозданий будет удалена. Рекомендуем сначала скачать JSON-бэкап.',
             'Очистить всё',
             () => {
-              state = structuredCloneSafe(defaultState);
-              saveState();
+              state.isSleeping = false;
+              state.currentSleepStart = null;
+              state.currentAwakenings = [];
+              state.sleepHistory = [];
+              state.latenessHistory = [];
+              state.headacheHistory = [];
+              state.energyHistory = [];
+              state.citramonHistory = [];
+              state.otherHistory = [];
+              showWakeupStatePrompt = false;
+              selectedInspectorDateKey = null;
+              saveAllState();
               renderAll();
               showToast('Все данные очищены');
             }
