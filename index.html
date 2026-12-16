@@ -483,6 +483,146 @@
       background: rgba(244, 63, 94, 0.12);
     }
 
+    .icon-edit-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.16s, background 0.16s;
+    }
+
+    .icon-edit-btn:active {
+      color: var(--sleep-accent-light);
+      background: rgba(99, 102, 241, 0.16);
+    }
+
+    .card-actions-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mini-add-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      background: rgba(99, 102, 241, 0.15);
+      color: #c7d2fe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s, transform 0.12s;
+    }
+
+    .mini-add-btn:active {
+      transform: scale(0.96);
+      background: rgba(99, 102, 241, 0.26);
+    }
+
+    .feed-filter-pills {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .feed-filter-btn {
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .feed-filter-btn.active {
+      background: var(--mood-good);
+      color: #052e16;
+    }
+
+    input[type="datetime-local"],
+    input[type="time"] {
+      color-scheme: dark;
+    }
+
+    .duration-preview-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #c7d2fe;
+      margin-bottom: 12px;
+    }
+
+    .duration-preview-pill.invalid {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .preset-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-chip {
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:active {
+      border-color: var(--sleep-accent-light);
+      color: #ffffff;
+    }
+
+    .awake-edit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .chip-remove-btn {
+      background: transparent;
+      border: none;
+      color: #fbbf24;
+      font-weight: 800;
+      margin-left: 5px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
     .empty-state {
       text-align: center;
       font-size: 0.84rem;
@@ -1463,8 +1603,8 @@
         </div>
 
         <div class="section-title">
-          <span>Последние записи сна</span>
-          <span id="sleepHistoryCount">0</span>
+          <span>Последние записи сна (<span id="sleepHistoryCount">0</span>)</span>
+          <button type="button" class="mini-add-btn" id="openAddSleepBtn">+ Добавить вручную</button>
         </div>
         <div class="history-list" id="sleepHistoryList"></div>
       </section>
@@ -1546,8 +1686,11 @@
         </div>
 
         <div class="section-title">
-          <span>Записи за сегодня</span>
-          <span id="todayStateFeedCount">0</span>
+          <span>Записи состояния (<span id="todayStateFeedCount">0</span>)</span>
+          <div class="feed-filter-pills" id="stateFeedFilterPills">
+            <button type="button" class="feed-filter-btn active" data-feed-filter="today">Сегодня</button>
+            <button type="button" class="feed-filter-btn" data-feed-filter="all">Все</button>
+          </div>
         </div>
         <div class="history-list" id="todayStateFeedList"></div>
       </section>
@@ -1707,15 +1850,14 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              Бэкап JSON
+              Экспорт JSON
             </button>
             <button type="button" class="btn-action" id="exportCsvBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="3" y1="9" x2="21" y2="9"></line>
-                <line x1="9" y1="21" x2="9" y2="9"></line>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
-              Таблица CSV
+              Экспорт CSV
             </button>
             <button type="button" class="btn-action" id="importJsonBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1733,7 +1875,7 @@
               Очистить всё
             </button>
           </div>
-          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
         </div>
       </section>
     </main>
@@ -1770,17 +1912,54 @@
     </nav>
   </div>
 
-  <!-- Всплывающее уведомление (с поддержкой кнопки отмены) -->
+  <!-- Всплывающее уведомление (Toast) -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
     <button type="button" class="toast-undo-btn" id="toastUndoBtn" style="display:none;">Отменить</button>
+  </div>
+
+  <!-- Подменю 0: Добавить / редактировать сон вручную -->
+  <div class="sheet-backdrop" id="sleepEditSheet" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title" id="sleepSheetTitle">Добавить сон вручную</div>
+        <button type="button" class="sheet-close-btn" data-close-sheet="sleepEditSheet" aria-label="Закрыть">✕</button>
+      </div>
+      <label class="field-label" for="sleepStartInput">Отбой (дата и время)</label>
+      <input type="datetime-local" class="text-input" id="sleepStartInput" style="margin-bottom:10px;">
+
+      <div class="preset-chips-row" id="sleepDurationPresets">
+        <span style="font-size:0.75rem; color:var(--text-muted); align-self:center; margin-right:2px;">Быстро +сон:</span>
+        <button type="button" class="preset-chip" data-add-hours="6">+6 ч</button>
+        <button type="button" class="preset-chip" data-add-hours="7">+7 ч</button>
+        <button type="button" class="preset-chip" data-add-hours="8">+8 ч</button>
+        <button type="button" class="preset-chip" data-add-hours="9">+9 ч</button>
+      </div>
+
+      <label class="field-label" for="sleepEndInput">Подъём (дата и время)</label>
+      <input type="datetime-local" class="text-input" id="sleepEndInput" style="margin-bottom:12px;">
+
+      <div class="duration-preview-pill" id="sleepDurationPreview">
+        <span>Длительность сна:</span>
+        <span id="sleepDurationPreviewVal">8 ч 00 м</span>
+      </div>
+
+      <span class="field-label">Промежуточные пробуждения</span>
+      <div class="awakening-chips" id="draftAwakeningsList" style="margin-bottom:8px;"></div>
+      <div class="awake-edit-row">
+        <input type="time" class="text-input" id="draftAwakeTimeInput" style="min-height:42px; padding:8px 12px;">
+        <button type="button" class="mini-add-btn" id="addDraftAwakeBtn" style="min-height:42px; white-space:nowrap;">+ Пробуждение</button>
+      </div>
+
+      <button type="button" class="sheet-save-btn save-other" id="saveSleepEditBtn">Сохранить запись сна</button>
+    </div>
   </div>
 
   <!-- Подменю 1: Болит голова -->
   <div class="sheet-backdrop" id="headacheSheet" role="dialog" aria-modal="true">
     <div class="sheet-panel">
       <div class="sheet-header">
-        <div class="sheet-title">Болит голова</div>
+        <div class="sheet-title" id="headacheSheetTitle">Болит голова</div>
         <button type="button" class="sheet-close-btn" data-close-sheet="headacheSheet" aria-label="Закрыть">✕</button>
       </div>
       <span class="field-label">Интенсивность боли (1–5)</span>
@@ -1791,6 +1970,8 @@
         <button type="button" class="scale-btn" data-val="4"><span class="scale-num">4</span><span class="scale-txt">Сильно</span></button>
         <button type="button" class="scale-btn" data-val="5"><span class="scale-num">5</span><span class="scale-txt">Невыносимо</span></button>
       </div>
+      <label class="field-label" for="headacheTimeInput">Дата и время</label>
+      <input type="datetime-local" class="text-input" id="headacheTimeInput" style="margin-bottom:12px;">
       <label class="field-label" for="headacheCommentInput">Комментарий (необязательно)</label>
       <textarea class="text-area" id="headacheCommentInput" placeholder="Например: давит виски, после душного помещения..." maxlength="180"></textarea>
       <button type="button" class="sheet-save-btn save-headache" id="saveHeadacheBtn">Сохранить</button>
@@ -1801,7 +1982,7 @@
   <div class="sheet-backdrop" id="energySheet" role="dialog" aria-modal="true">
     <div class="sheet-panel">
       <div class="sheet-header">
-        <div class="sheet-title">Уровень сил</div>
+        <div class="sheet-title" id="energySheetTitle">Уровень сил</div>
         <button type="button" class="sheet-close-btn" data-close-sheet="energySheet" aria-label="Закрыть">✕</button>
       </div>
       <span class="field-label">Обычная шкала (5/5 = 100% нормы)</span>
@@ -1815,9 +1996,24 @@
       <button type="button" class="special-6-btn" id="energySpecial6Btn">
         <span>⚡ 6/5 — Особый случай (сил очень много)</span>
       </button>
+      <label class="field-label" for="energyTimeInput">Дата и время</label>
+      <input type="datetime-local" class="text-input" id="energyTimeInput" style="margin-bottom:12px;">
       <label class="field-label" for="energyCommentInput">Комментарий (необязательно)</label>
       <textarea class="text-area" id="energyCommentInput" placeholder="Что повлияло на уровень энергии..." maxlength="180"></textarea>
       <button type="button" class="sheet-save-btn save-energy" id="saveEnergyBtn">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Подменю 3: Редактировать Цитрамон -->
+  <div class="sheet-backdrop" id="citramonSheet" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Редактировать: Цитрамон</div>
+        <button type="button" class="sheet-close-btn" data-close-sheet="citramonSheet" aria-label="Закрыть">✕</button>
+      </div>
+      <label class="field-label" for="citramonTimeInput">Дата и время приёма</label>
+      <input type="datetime-local" class="text-input" id="citramonTimeInput">
+      <button type="button" class="sheet-save-btn save-other" id="saveCitramonBtn">Сохранить изменения</button>
     </div>
   </div>
 
@@ -1825,7 +2021,7 @@
   <div class="sheet-backdrop" id="otherSheet" role="dialog" aria-modal="true">
     <div class="sheet-panel">
       <div class="sheet-header">
-        <div class="sheet-title">Иное (напиток или препарат)</div>
+        <div class="sheet-title" id="otherSheetTitle">Иное (напиток или препарат)</div>
         <button type="button" class="sheet-close-btn" data-close-sheet="otherSheet" aria-label="Закрыть">✕</button>
       </div>
       <div id="otherRecentWrap" style="display:none;">
@@ -1834,9 +2030,26 @@
       </div>
       <label class="field-label" for="otherNameInput">Название *</label>
       <input type="text" class="text-input" id="otherNameInput" placeholder="Например: Ибупрофен, Кофе, Магний..." maxlength="48" style="margin-bottom:12px;">
+      <label class="field-label" for="otherTimeInput">Дата и время</label>
+      <input type="datetime-local" class="text-input" id="otherTimeInput" style="margin-bottom:12px;">
       <label class="field-label" for="otherCommentInput">Комментарий / дозировка (необязательно)</label>
       <input type="text" class="text-input" id="otherCommentInput" placeholder="Например: 400 мг, 2 чашки..." maxlength="120">
       <button type="button" class="sheet-save-btn save-other" id="saveOtherBtn">Добавить (+1)</button>
+    </div>
+  </div>
+
+  <!-- Подменю 5: Редактировать опоздание -->
+  <div class="sheet-backdrop" id="latenessSheet" role="dialog" aria-modal="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Редактировать опоздание</div>
+        <button type="button" class="sheet-close-btn" data-close-sheet="latenessSheet" aria-label="Закрыть">✕</button>
+      </div>
+      <label class="field-label" for="lateEditTimeInput">Дата и время</label>
+      <input type="datetime-local" class="text-input" id="lateEditTimeInput" style="margin-bottom:12px;">
+      <label class="field-label" for="lateEditNoteInput">Комментарий (необязательно)</label>
+      <input type="text" class="text-input" id="lateEditNoteInput" placeholder="Куда или на сколько..." maxlength="120">
+      <button type="button" class="sheet-save-btn save-other" id="saveLatenessEditBtn">Сохранить изменения</button>
     </div>
   </div>
 
@@ -1896,10 +2109,21 @@
       let currentPeriod = 'week';
       let selectedInspectorDateKey = null;
       let showWakeupStatePrompt = false;
+      let stateFeedFilter = 'today'; // 'today' | 'all'
 
-      // Состояние подменю
+      // Состояние подменю и идентификаторы редактируемых записей
+      let editingSleepId = null;
+      let draftSleepAwakenings = [];
+
+      let editingHeadacheId = null;
       let draftHeadacheScore = 3;
+
+      let editingEnergyId = null;
       let draftEnergyScore = 3; // 1..5 или 6 (особый случай)
+
+      let editingCitramonId = null;
+      let editingOtherId = null;
+      let editingLateId = null;
 
       let sleepTimerInterval = null;
       let lastAutoAwakeTs = 0;
@@ -2070,6 +2294,32 @@
       function getDateKey(ms) {
         const d = new Date(ms);
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function toDatetimeLocalValue(ms) {
+        const d = new Date(ms);
+        return (
+          d.getFullYear() +
+          '-' +
+          pad2(d.getMonth() + 1) +
+          '-' +
+          pad2(d.getDate()) +
+          'T' +
+          pad2(d.getHours()) +
+          ':' +
+          pad2(d.getMinutes())
+        );
+      }
+
+      function fromDatetimeLocalValue(val) {
+        if (!val || typeof val !== 'string') return NaN;
+        const parts = val.split('T');
+        if (parts.length !== 2) return NaN;
+        const dateParts = parts[0].split('-').map(Number);
+        const timeParts = parts[1].split(':').map(Number);
+        if (dateParts.length < 3 || timeParts.length < 2) return NaN;
+        const d = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[0], timeParts[1], 0, 0);
+        return d.getTime();
       }
 
       function escapeHtml(str) {
@@ -2290,9 +2540,14 @@
                   (awakeCount > 0
                     ? '<button type="button" class="awake-toggle-btn has-awakenings" data-toggle-awake="' + item.id + '">Пробуждений: ' + awakeCount + ' ▾</button>'
                     : '<span class="awake-toggle-btn">Без пробуждений</span>') +
-                  '<button type="button" class="icon-delete-btn" data-delete-sleep="' + item.id + '" aria-label="Удалить запись">' +
-                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
-                  '</button>' +
+                  '<div class="card-actions-row">' +
+                    '<button type="button" class="icon-edit-btn" data-edit-sleep="' + item.id + '" aria-label="Редактировать запись сна">' +
+                      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+                    '</button>' +
+                    '<button type="button" class="icon-delete-btn" data-delete-sleep="' + item.id + '" aria-label="Удалить запись">' +
+                      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
                 '</div>' +
                 (awakeCount > 0
                   ? '<div class="awake-details" id="awake-' + item.id + '"><div class="awakening-chips">' + awakeChips + '</div></div>'
@@ -2304,11 +2559,176 @@
       }
 
       /* ==========================================
-         ЛОГИКА ВКЛАДКИ 2: СОСТОЯНИЕ (4 БОЛЬШИЕ КНОПКИ)
+         РУЧНОЕ ДОБАВЛЕНИЕ И РЕДАКТИРОВАНИЕ СНА
          ========================================== */
-      function openHeadacheMenu() {
-        draftHeadacheScore = 3;
-        document.getElementById('headacheCommentInput').value = '';
+      function updateSleepDurationPreview() {
+        const startMs = fromDatetimeLocalValue(document.getElementById('sleepStartInput').value);
+        const endMs = fromDatetimeLocalValue(document.getElementById('sleepEndInput').value);
+        const pill = document.getElementById('sleepDurationPreview');
+        const valEl = document.getElementById('sleepDurationPreviewVal');
+
+        if (isNaN(startMs) || isNaN(endMs) || endMs <= startMs) {
+          pill.classList.add('invalid');
+          valEl.textContent = 'Подъём должен быть позже отбоя';
+        } else {
+          pill.classList.remove('invalid');
+          valEl.textContent = formatDurationHM(endMs - startMs);
+        }
+      }
+
+      function renderDraftAwakenings() {
+        const listEl = document.getElementById('draftAwakeningsList');
+        if (draftSleepAwakenings.length === 0) {
+          listEl.innerHTML = '<span style="font-size:0.78rem; color:var(--text-muted);">Нет промежуточных пробуждений</span>';
+          return;
+        }
+        listEl.innerHTML = draftSleepAwakenings
+          .map((a, idx) => {
+            const label = a.source === 'auto' ? 'экран' : 'вручную';
+            return (
+              '<span class="chip">' +
+                formatTime(a.time) +
+                ' <span class="chip-badge">(' + label + ')</span>' +
+                '<button type="button" class="chip-remove-btn" data-remove-draft-awake="' + idx + '" aria-label="Удалить пробуждение">×</button>' +
+              '</span>'
+            );
+          })
+          .join('');
+      }
+
+      function openSleepSheet(sleepId) {
+        editingSleepId = sleepId || null;
+        const titleEl = document.getElementById('sleepSheetTitle');
+        const saveBtn = document.getElementById('saveSleepEditBtn');
+        const startInput = document.getElementById('sleepStartInput');
+        const endInput = document.getElementById('sleepEndInput');
+
+        if (editingSleepId) {
+          const item = state.sleepHistory.find((s) => s.id === editingSleepId);
+          if (!item) return;
+          titleEl.textContent = 'Редактировать запись сна';
+          saveBtn.textContent = 'Сохранить изменения';
+          startInput.value = toDatetimeLocalValue(item.start);
+          endInput.value = toDatetimeLocalValue(item.end);
+          draftSleepAwakenings = Array.isArray(item.awakenings) ? item.awakenings.map((a) => ({ ...a })) : [];
+        } else {
+          titleEl.textContent = 'Добавить сон вручную';
+          saveBtn.textContent = 'Добавить запись сна';
+          const now = Date.now();
+          const defaultStart = now - 8 * 3600000;
+          startInput.value = toDatetimeLocalValue(defaultStart);
+          endInput.value = toDatetimeLocalValue(now);
+          draftSleepAwakenings = [];
+        }
+
+        document.getElementById('draftAwakeTimeInput').value = '03:00';
+        updateSleepDurationPreview();
+        renderDraftAwakenings();
+        openSheet('sleepEditSheet');
+      }
+
+      function addDraftAwakeningFromInput() {
+        const timeVal = document.getElementById('draftAwakeTimeInput').value;
+        if (!timeVal) {
+          showToast('Выберите время пробуждения');
+          return;
+        }
+        const startMs = fromDatetimeLocalValue(document.getElementById('sleepStartInput').value);
+        const endMs = fromDatetimeLocalValue(document.getElementById('sleepEndInput').value);
+        const baseDate = !isNaN(startMs) ? new Date(startMs) : new Date();
+        const [hh, mm] = timeVal.split(':').map(Number);
+
+        const candidate = new Date(
+          baseDate.getFullYear(),
+          baseDate.getMonth(),
+          baseDate.getDate(),
+          hh,
+          mm,
+          0,
+          0
+        );
+        let awakeMs = candidate.getTime();
+        // Если сон переходит через полночь и указано утреннее время (например, 03:15), сдвигаем на следующие сутки
+        if (!isNaN(startMs) && awakeMs < startMs && (!isNaN(endMs) ? awakeMs + 86400000 <= endMs : true)) {
+          awakeMs += 86400000;
+        }
+
+        draftSleepAwakenings.push({ time: awakeMs, source: 'manual' });
+        draftSleepAwakenings.sort((a, b) => a.time - b.time);
+        renderDraftAwakenings();
+      }
+
+      function saveSleepEdit() {
+        const startMs = fromDatetimeLocalValue(document.getElementById('sleepStartInput').value);
+        const endMs = fromDatetimeLocalValue(document.getElementById('sleepEndInput').value);
+
+        if (isNaN(startMs) || isNaN(endMs)) {
+          showToast('Укажите корректную дату и время');
+          return;
+        }
+        if (endMs <= startMs) {
+          showToast('Время подъёма должно быть позже отбоя');
+          return;
+        }
+
+        const durationMs = endMs - startMs;
+        const sortedAwakenings = draftSleepAwakenings.slice().sort((a, b) => a.time - b.time);
+
+        if (editingSleepId) {
+          const idx = state.sleepHistory.findIndex((s) => s.id === editingSleepId);
+          if (idx !== -1) {
+            state.sleepHistory[idx] = {
+              ...state.sleepHistory[idx],
+              start: startMs,
+              end: endMs,
+              durationMs: durationMs,
+              awakenings: sortedAwakenings
+            };
+          }
+          showToast('Запись сна обновлена (' + formatDurationHM(durationMs) + ')');
+        } else {
+          state.sleepHistory.unshift({
+            id: generateId(),
+            start: startMs,
+            end: endMs,
+            durationMs: durationMs,
+            awakenings: sortedAwakenings
+          });
+          showToast('Сон добавлен (' + formatDurationHM(durationMs) + ')');
+        }
+
+        state.sleepHistory.sort((a, b) => b.end - a.end);
+        saveAllState();
+        closeSheet('sleepEditSheet');
+        renderAll();
+      }
+
+      /* ==========================================
+         ЛОГИКА ВКЛАДКИ 2: СОСТОЯНИЕ (4 БОЛЬШИЕ КНОПКИ + РЕДАКТИРОВАНИЕ)
+         ========================================== */
+      function openHeadacheMenu(editId) {
+        editingHeadacheId = editId || null;
+        const titleEl = document.getElementById('headacheSheetTitle');
+        const saveBtn = document.getElementById('saveHeadacheBtn');
+        const timeInput = document.getElementById('headacheTimeInput');
+        const commentInput = document.getElementById('headacheCommentInput');
+
+        if (editingHeadacheId) {
+          const item = state.headacheHistory.find((h) => h.id === editingHeadacheId);
+          if (!item) return;
+          titleEl.textContent = 'Редактировать: Головная боль';
+          saveBtn.textContent = 'Сохранить изменения';
+          draftHeadacheScore = item.score;
+          timeInput.value = toDatetimeLocalValue(item.time);
+          commentInput.value = item.note || '';
+        } else {
+          titleEl.textContent = 'Болит голова';
+          saveBtn.textContent = 'Сохранить';
+          draftHeadacheScore = 3;
+          timeInput.value = toDatetimeLocalValue(Date.now());
+          commentInput.value = '';
+        }
+
         updateHeadacheSheetUI();
         openSheet('headacheSheet');
       }
@@ -2321,22 +2741,59 @@
 
       function saveHeadacheEntry() {
         const note = document.getElementById('headacheCommentInput').value.trim();
-        const now = Date.now();
-        state.headacheHistory.unshift({
-          id: generateId(),
-          time: now,
-          score: draftHeadacheScore,
-          note: note
-        });
+        const parsedTime = fromDatetimeLocalValue(document.getElementById('headacheTimeInput').value);
+        const entryTime = !isNaN(parsedTime) ? parsedTime : Date.now();
+
+        if (editingHeadacheId) {
+          const idx = state.headacheHistory.findIndex((h) => h.id === editingHeadacheId);
+          if (idx !== -1) {
+            state.headacheHistory[idx] = {
+              ...state.headacheHistory[idx],
+              time: entryTime,
+              score: draftHeadacheScore,
+              note: note
+            };
+          }
+          showToast('Запись головной боли обновлена');
+        } else {
+          state.headacheHistory.unshift({
+            id: generateId(),
+            time: entryTime,
+            score: draftHeadacheScore,
+            note: note
+          });
+          showToast('Головная боль: ' + draftHeadacheScore + '/5 записана');
+        }
+
+        state.headacheHistory.sort((a, b) => b.time - a.time);
         saveAllState();
         closeSheet('headacheSheet');
         renderAll();
-        showToast('Головная боль: ' + draftHeadacheScore + '/5 записана');
       }
 
-      function openEnergyMenu() {
-        draftEnergyScore = 3;
-        document.getElementById('energyCommentInput').value = '';
+      function openEnergyMenu(editId) {
+        editingEnergyId = editId || null;
+        const titleEl = document.getElementById('energySheetTitle');
+        const saveBtn = document.getElementById('saveEnergyBtn');
+        const timeInput = document.getElementById('energyTimeInput');
+        const commentInput = document.getElementById('energyCommentInput');
+
+        if (editingEnergyId) {
+          const item = state.energyHistory.find((e) => e.id === editingEnergyId);
+          if (!item) return;
+          titleEl.textContent = 'Редактировать: Уровень сил';
+          saveBtn.textContent = 'Сохранить изменения';
+          draftEnergyScore = item.isSpecial ? 6 : item.score;
+          timeInput.value = toDatetimeLocalValue(item.time);
+          commentInput.value = item.note || '';
+        } else {
+          titleEl.textContent = 'Уровень сил';
+          saveBtn.textContent = 'Сохранить';
+          draftEnergyScore = 3;
+          timeInput.value = toDatetimeLocalValue(Date.now());
+          commentInput.value = '';
+        }
+
         updateEnergySheetUI();
         openSheet('energySheet');
       }
@@ -2351,19 +2808,37 @@
 
       function saveEnergyEntry() {
         const note = document.getElementById('energyCommentInput').value.trim();
-        const now = Date.now();
+        const parsedTime = fromDatetimeLocalValue(document.getElementById('energyTimeInput').value);
+        const entryTime = !isNaN(parsedTime) ? parsedTime : Date.now();
         const isSpecial = draftEnergyScore === 6;
-        state.energyHistory.unshift({
-          id: generateId(),
-          time: now,
-          score: draftEnergyScore,
-          isSpecial: isSpecial,
-          note: note
-        });
+
+        if (editingEnergyId) {
+          const idx = state.energyHistory.findIndex((e) => e.id === editingEnergyId);
+          if (idx !== -1) {
+            state.energyHistory[idx] = {
+              ...state.energyHistory[idx],
+              time: entryTime,
+              score: draftEnergyScore,
+              isSpecial: isSpecial,
+              note: note
+            };
+          }
+          showToast('Запись о силах обновлена');
+        } else {
+          state.energyHistory.unshift({
+            id: generateId(),
+            time: entryTime,
+            score: draftEnergyScore,
+            isSpecial: isSpecial,
+            note: note
+          });
+          showToast(isSpecial ? '⚡ Особый случай 6/5 записан!' : 'Силы: ' + draftEnergyScore + '/5 записаны');
+        }
+
+        state.energyHistory.sort((a, b) => b.time - a.time);
         saveAllState();
         closeSheet('energySheet');
         renderAll();
-        showToast(isSpecial ? '⚡ Особый случай 6/5 записан!' : 'Силы: ' + draftEnergyScore + '/5 записаны');
       }
 
       function addCitramonPlusOne() {
@@ -2373,6 +2848,7 @@
           id: newId,
           time: now
         });
+        state.citramonHistory.sort((a, b) => b.time - a.time);
         saveAllState();
         renderAll();
         showToast('+1 Цитрамон записан (' + formatTime(now) + ')', () => {
@@ -2383,9 +2859,55 @@
         });
       }
 
-      function openOtherMenu() {
-        document.getElementById('otherNameInput').value = '';
-        document.getElementById('otherCommentInput').value = '';
+      function openCitramonEdit(editId) {
+        const item = state.citramonHistory.find((c) => c.id === editId);
+        if (!item) return;
+        editingCitramonId = editId;
+        document.getElementById('citramonTimeInput').value = toDatetimeLocalValue(item.time);
+        openSheet('citramonSheet');
+      }
+
+      function saveCitramonEdit() {
+        if (!editingCitramonId) return;
+        const parsedTime = fromDatetimeLocalValue(document.getElementById('citramonTimeInput').value);
+        if (isNaN(parsedTime)) {
+          showToast('Укажите корректную дату и время');
+          return;
+        }
+        const idx = state.citramonHistory.findIndex((c) => c.id === editingCitramonId);
+        if (idx !== -1) {
+          state.citramonHistory[idx].time = parsedTime;
+        }
+        state.citramonHistory.sort((a, b) => b.time - a.time);
+        saveAllState();
+        closeSheet('citramonSheet');
+        renderAll();
+        showToast('Время приёма Цитрамона обновлено');
+      }
+
+      function openOtherMenu(editId) {
+        editingOtherId = editId || null;
+        const titleEl = document.getElementById('otherSheetTitle');
+        const saveBtn = document.getElementById('saveOtherBtn');
+        const nameInput = document.getElementById('otherNameInput');
+        const timeInput = document.getElementById('otherTimeInput');
+        const commentInput = document.getElementById('otherCommentInput');
+
+        if (editingOtherId) {
+          const item = state.otherHistory.find((o) => o.id === editingOtherId);
+          if (!item) return;
+          titleEl.textContent = 'Редактировать: Иное';
+          saveBtn.textContent = 'Сохранить изменения';
+          nameInput.value = item.name || '';
+          timeInput.value = toDatetimeLocalValue(item.time);
+          commentInput.value = item.note || '';
+        } else {
+          titleEl.textContent = 'Иное (напиток или препарат)';
+          saveBtn.textContent = 'Добавить (+1)';
+          nameInput.value = '';
+          timeInput.value = toDatetimeLocalValue(Date.now());
+          commentInput.value = '';
+        }
 
         // Собираем уникальные недавние названия из истории
         const uniqueNames = [];
@@ -2421,17 +2943,34 @@
           return;
         }
         const note = commentInput.value.trim();
-        const now = Date.now();
-        state.otherHistory.unshift({
-          id: generateId(),
-          time: now,
-          name: name,
-          note: note
-        });
+        const parsedTime = fromDatetimeLocalValue(document.getElementById('otherTimeInput').value);
+        const entryTime = !isNaN(parsedTime) ? parsedTime : Date.now();
+
+        if (editingOtherId) {
+          const idx = state.otherHistory.findIndex((o) => o.id === editingOtherId);
+          if (idx !== -1) {
+            state.otherHistory[idx] = {
+              ...state.otherHistory[idx],
+              time: entryTime,
+              name: name,
+              note: note
+            };
+          }
+          showToast('Запись «' + name + '» обновлена');
+        } else {
+          state.otherHistory.unshift({
+            id: generateId(),
+            time: entryTime,
+            name: name,
+            note: note
+          });
+          showToast('+1 «' + name + '» записано');
+        }
+
+        state.otherHistory.sort((a, b) => b.time - a.time);
         saveAllState();
         closeSheet('otherSheet');
         renderAll();
-        showToast('+1 «' + name + '» записано');
       }
 
       function renderStateTab() {
@@ -2472,9 +3011,14 @@
         oStatusEl.textContent = 'Сегодня: ' + todayOthers.length + ' шт.';
         oStatusEl.classList.toggle('has-val', todayOthers.length > 0);
 
-        // Объединённая хронологическая лента сегодняшних записей
+        // Выбор источника для ленты: только сегодня или все записи
+        const srcHeadaches = stateFeedFilter === 'today' ? todayHeadaches : state.headacheHistory;
+        const srcEnergies = stateFeedFilter === 'today' ? todayEnergies : state.energyHistory;
+        const srcCitramons = stateFeedFilter === 'today' ? todayCitramons : state.citramonHistory;
+        const srcOthers = stateFeedFilter === 'today' ? todayOthers : state.otherHistory;
+
         const feed = [];
-        todayHeadaches.forEach((h) => {
+        srcHeadaches.forEach((h) => {
           feed.push({
             type: 'headache',
             id: h.id,
@@ -2484,7 +3028,7 @@
             note: h.note || ''
           });
         });
-        todayEnergies.forEach((e) => {
+        srcEnergies.forEach((e) => {
           const isSp = e.score === 6 || e.isSpecial;
           feed.push({
             type: 'energy',
@@ -2495,7 +3039,7 @@
             note: e.note || ''
           });
         });
-        todayCitramons.forEach((c) => {
+        srcCitramons.forEach((c) => {
           feed.push({
             type: 'citramon',
             id: c.id,
@@ -2505,7 +3049,7 @@
             note: ''
           });
         });
-        todayOthers.forEach((o) => {
+        srcOthers.forEach((o) => {
           feed.push({
             type: 'other',
             id: o.id,
@@ -2523,23 +3067,39 @@
         countEl.textContent = String(feed.length);
 
         if (feed.length === 0) {
-          listEl.innerHTML = '<div class="card empty-state">За сегодня записей состояния пока нет. Нажмите на любую из 4 кнопок выше.</div>';
+          listEl.innerHTML =
+            '<div class="card empty-state">' +
+            (stateFeedFilter === 'today'
+              ? 'За сегодня записей состояния пока нет. Нажмите на любую из 4 кнопок выше или переключите фильтр на «Все».'
+              : 'Записей состояния пока нет.') +
+            '</div>';
           return;
         }
 
         listEl.innerHTML = feed
+          .slice(0, 50)
           .map((item) => {
+            const isToday = item.time >= todayStart;
+            const timeHeader = isToday
+              ? 'Сегодня в ' + formatTime(item.time)
+              : formatDateFull(item.time) + ' в ' + formatTime(item.time);
+
             return (
               '<div class="history-item">' +
                 '<div class="history-top">' +
                   '<div>' +
-                    '<div class="history-date">Сегодня в ' + formatTime(item.time) + '</div>' +
+                    '<div class="history-date">' + timeHeader + '</div>' +
                     '<div style="margin-top:4px;"><span class="feed-badge ' + item.badgeClass + '">' + item.badgeText + '</span></div>' +
                     (item.note ? '<div style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px;">' + escapeHtml(item.note) + '</div>' : '') +
                   '</div>' +
-                  '<button type="button" class="icon-delete-btn" data-del-state-type="' + item.type + '" data-del-state-id="' + item.id + '" aria-label="Удалить запись">' +
-                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
-                  '</button>' +
+                  '<div class="card-actions-row">' +
+                    '<button type="button" class="icon-edit-btn" data-edit-state-type="' + item.type + '" data-edit-state-id="' + item.id + '" aria-label="Редактировать запись">' +
+                      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+                    '</button>' +
+                    '<button type="button" class="icon-delete-btn" data-del-state-type="' + item.type + '" data-del-state-id="' + item.id + '" aria-label="Удалить запись">' +
+                      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>'
             );
@@ -2548,7 +3108,7 @@
       }
 
       /* ==========================================
-         ЛОГИКА ВКЛАДКИ 3: ОПОЗДАНИЯ
+         ЛОГИКА ВКЛАДКИ 3: ОПОЗДАНИЯ (+ РЕДАКТИРОВАНИЕ)
          ========================================== */
       function recordLateness() {
         const input = document.getElementById('lateNoteInput');
@@ -2559,10 +3119,43 @@
           time: now,
           note: note
         });
+        state.latenessHistory.sort((a, b) => b.time - a.time);
         input.value = '';
         saveAllState();
         renderAll();
         showToast('Опоздание записано: ' + formatTime(now));
+      }
+
+      function openLatenessEdit(editId) {
+        const item = state.latenessHistory.find((l) => l.id === editId);
+        if (!item) return;
+        editingLateId = editId;
+        document.getElementById('lateEditTimeInput').value = toDatetimeLocalValue(item.time);
+        document.getElementById('lateEditNoteInput').value = item.note || '';
+        openSheet('latenessSheet');
+      }
+
+      function saveLatenessEdit() {
+        if (!editingLateId) return;
+        const parsedTime = fromDatetimeLocalValue(document.getElementById('lateEditTimeInput').value);
+        if (isNaN(parsedTime)) {
+          showToast('Укажите корректную дату и время');
+          return;
+        }
+        const note = document.getElementById('lateEditNoteInput').value.trim();
+        const idx = state.latenessHistory.findIndex((l) => l.id === editingLateId);
+        if (idx !== -1) {
+          state.latenessHistory[idx] = {
+            ...state.latenessHistory[idx],
+            time: parsedTime,
+            note: note
+          };
+        }
+        state.latenessHistory.sort((a, b) => b.time - a.time);
+        saveAllState();
+        closeSheet('latenessSheet');
+        renderAll();
+        showToast('Запись опоздания обновлена');
       }
 
       function computeDaysWithoutLateness() {
@@ -2609,9 +3202,14 @@
                     '<div class="history-times">Зафиксировано в ' + formatTime(item.time) + '</div>' +
                     (item.note ? '<div class="late-item-note">' + escapeHtml(item.note) + '</div>' : '') +
                   '</div>' +
-                  '<button type="button" class="icon-delete-btn" data-delete-late="' + item.id + '" aria-label="Удалить опоздание">' +
-                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
-                  '</button>' +
+                  '<div class="card-actions-row">' +
+                    '<button type="button" class="icon-edit-btn" data-edit-late="' + item.id + '" aria-label="Редактировать опоздание">' +
+                      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+                    '</button>' +
+                    '<button type="button" class="icon-delete-btn" data-delete-late="' + item.id + '" aria-label="Удалить опоздание">' +
+                      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>'
             );
@@ -3381,32 +3979,32 @@
       }
 
       function initEvents() {
-        // Нижняя навигация
+        // Навигация между вкладками
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
         // Вкладка 1: Сон
         document.getElementById('sleepToggleBtn').addEventListener('click', toggleSleep);
-        document.getElementById('manualAwakeBtn').addEventListener('click', () => recordIntermediateAwakening('manual'));
+        document.getElementById('manualAwakeBtn').addEventListener('click', () => {
+          recordIntermediateAwakening('manual');
+        });
         document.getElementById('autoDetectToggle').addEventListener('change', (e) => {
           state.autoDetectScreen = e.target.checked;
           saveAllState();
-          showToast(state.autoDetectScreen ? 'Отслеживание экрана включено' : 'Отслеживание экрана выключено');
-        });
-
-        // Быстрый переход во вкладку «Состояние» после пробуждения
-        document.getElementById('closePostSleepCard').addEventListener('click', () => {
-          showWakeupStatePrompt = false;
-          renderSleepTab();
+          showToast(state.autoDetectScreen ? 'Автофиксация пробуждений включена' : 'Автофиксация пробуждений выключена');
         });
         document.getElementById('goToStateTabBtn').addEventListener('click', () => {
           showWakeupStatePrompt = false;
           renderSleepTab();
           switchTab('mood');
         });
+        document.getElementById('closePostSleepCard').addEventListener('click', () => {
+          showWakeupStatePrompt = false;
+          renderSleepTab();
+        });
 
-        // Авто-детектор включения экрана во время сна
+        // Отслеживание возврата на экран телефона во время сна
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
             recordIntermediateAwakening('auto');
@@ -3416,13 +4014,46 @@
           recordIntermediateAwakening('auto');
         });
 
-        // Удаление / раскрытие в истории сна
+        // Добавление / редактирование сна вручную
+        document.getElementById('openAddSleepBtn').addEventListener('click', () => openSleepSheet(null));
+        document.getElementById('sleepStartInput').addEventListener('input', updateSleepDurationPreview);
+        document.getElementById('sleepEndInput').addEventListener('input', updateSleepDurationPreview);
+        document.getElementById('sleepDurationPresets').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-add-hours]');
+          if (!btn) return;
+          const hours = Number(btn.getAttribute('data-add-hours'));
+          const startInput = document.getElementById('sleepStartInput');
+          const endInput = document.getElementById('sleepEndInput');
+          let startMs = fromDatetimeLocalValue(startInput.value);
+          if (isNaN(startMs)) {
+            startMs = Date.now() - hours * 3600000;
+            startInput.value = toDatetimeLocalValue(startMs);
+          }
+          endInput.value = toDatetimeLocalValue(startMs + hours * 3600000);
+          updateSleepDurationPreview();
+        });
+        document.getElementById('addDraftAwakeBtn').addEventListener('click', addDraftAwakeningFromInput);
+        document.getElementById('draftAwakeningsList').addEventListener('click', (e) => {
+          const remBtn = e.target.closest('[data-remove-draft-awake]');
+          if (!remBtn) return;
+          const idx = Number(remBtn.getAttribute('data-remove-draft-awake'));
+          draftSleepAwakenings.splice(idx, 1);
+          renderDraftAwakenings();
+        });
+        document.getElementById('saveSleepEditBtn').addEventListener('click', saveSleepEdit);
+
+        // Удаление / раскрытие / редактирование в истории сна
         document.getElementById('sleepHistoryList').addEventListener('click', (e) => {
           const toggleBtn = e.target.closest('[data-toggle-awake]');
           if (toggleBtn) {
             const id = toggleBtn.getAttribute('data-toggle-awake');
             const details = document.getElementById('awake-' + id);
             if (details) details.classList.toggle('open');
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-sleep]');
+          if (editBtn) {
+            openSleepSheet(editBtn.getAttribute('data-edit-sleep'));
             return;
           }
           const delBtn = e.target.closest('[data-delete-sleep]');
@@ -3438,10 +4069,21 @@
         });
 
         // Вкладка 2: 4 большие кнопки состояния
-        document.getElementById('openHeadacheSheetBtn').addEventListener('click', openHeadacheMenu);
-        document.getElementById('openEnergySheetBtn').addEventListener('click', openEnergyMenu);
+        document.getElementById('openHeadacheSheetBtn').addEventListener('click', () => openHeadacheMenu(null));
+        document.getElementById('openEnergySheetBtn').addEventListener('click', () => openEnergyMenu(null));
         document.getElementById('quickCitramonBtn').addEventListener('click', addCitramonPlusOne);
-        document.getElementById('openOtherSheetBtn').addEventListener('click', openOtherMenu);
+        document.getElementById('openOtherSheetBtn').addEventListener('click', () => openOtherMenu(null));
+
+        // Переключатель фильтра ленты состояния (Сегодня / Все)
+        document.getElementById('stateFeedFilterPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-feed-filter]');
+          if (!btn) return;
+          stateFeedFilter = btn.getAttribute('data-feed-filter');
+          document.querySelectorAll('#stateFeedFilterPills .feed-filter-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          renderStateTab();
+        });
 
         // Закрытие выезжающих подменю по крестику или фону
         document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
@@ -3462,7 +4104,7 @@
         });
         document.getElementById('saveHeadacheBtn').addEventListener('click', saveHeadacheEntry);
 
-        // Подменю 2: Силы (1–5 + особый случай 6/5)
+        // Подменю 2: Силы (шкала 1–5 + особый случай 6/5)
         document.getElementById('energyScaleGrid').addEventListener('click', (e) => {
           const btn = e.target.closest('.scale-btn');
           if (!btn) return;
@@ -3470,10 +4112,13 @@
           updateEnergySheetUI();
         });
         document.getElementById('energySpecial6Btn').addEventListener('click', () => {
-          draftEnergyScore = draftEnergyScore === 6 ? 5 : 6;
+          draftEnergyScore = draftEnergyScore === 6 ? 3 : 6;
           updateEnergySheetUI();
         });
         document.getElementById('saveEnergyBtn').addEventListener('click', saveEnergyEntry);
+
+        // Подменю 3: Цитрамон (редактирование времени)
+        document.getElementById('saveCitramonBtn').addEventListener('click', saveCitramonEdit);
 
         // Подменю 4: Иное
         document.getElementById('otherRecentChips').addEventListener('click', (e) => {
@@ -3486,8 +4131,18 @@
         });
         document.getElementById('saveOtherBtn').addEventListener('click', saveOtherEntry);
 
-        // Удаление из сегодняшней ленты состояния
+        // Редактирование и удаление из ленты состояния
         document.getElementById('todayStateFeedList').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-state-id]');
+          if (editBtn) {
+            const type = editBtn.getAttribute('data-edit-state-type');
+            const id = editBtn.getAttribute('data-edit-state-id');
+            if (type === 'headache') openHeadacheMenu(id);
+            if (type === 'energy') openEnergyMenu(id);
+            if (type === 'citramon') openCitramonEdit(id);
+            if (type === 'other') openOtherMenu(id);
+            return;
+          }
           const delBtn = e.target.closest('[data-del-state-id]');
           if (!delBtn) return;
           const type = delBtn.getAttribute('data-del-state-type');
@@ -3518,7 +4173,13 @@
         document.getElementById('lateNoteInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') recordLateness();
         });
+        document.getElementById('saveLatenessEditBtn').addEventListener('click', saveLatenessEdit);
         document.getElementById('lateHistoryList').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-late]');
+          if (editBtn) {
+            openLatenessEdit(editBtn.getAttribute('data-edit-late'));
+            return;
+          }
           const delBtn = e.target.closest('[data-delete-late]');
           if (delBtn) {
             const id = delBtn.getAttribute('data-delete-late');
